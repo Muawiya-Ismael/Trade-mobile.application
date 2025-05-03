@@ -273,6 +273,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                                 behavior: SnackBarBehavior.floating,
                               ),
                             );
+                            Navigator.pushReplacementNamed(context, '/home');
                           }
                         },
                         child: const Text(

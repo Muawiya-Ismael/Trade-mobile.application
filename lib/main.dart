@@ -26,6 +26,9 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: brightness == Brightness.light ? theme.light() : theme.dark(),
       home: const LoginPage(),
+      routes: {
+        '/home': (context)=>MyHomePage(title: ''),
+      },
     );
   }
 }
