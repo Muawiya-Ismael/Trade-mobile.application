@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+
+
+import 'pages/profile_management_page.dart';
+
 import 'package:trade_app/Pages/Home.dart';
 import 'package:trade_app/widgets/UserNavBar.dart';
 import 'Pages/MyTrades.dart';
@@ -7,15 +11,17 @@ import 'theme.dart';
 import 'widgets/SearchBar.dart' as widgets;
 import 'pages/logIn.dart'; 
 
+
 void main() {
-  runApp(const MyApp());
+  runApp(MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final materialTheme = MaterialTheme(Typography.material2021().black);
 
   @override
   Widget build(BuildContext context) {
+
     final brightness = View.of(context).platformDispatcher.platformBrightness;
 
     TextTheme textTheme = createTextTheme(context, "Roboto", "Poppins");
@@ -55,7 +61,7 @@ class _MyHomePageState extends State<MyHomePage> {
     Home(),
     MyTrades(),
     Center(child: Text('Favorites')),
-    Center(child: Text('Profile')),
+    ProfileManagementPage(),
   ];
 
   @override
