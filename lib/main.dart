@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:trade_app/Pages/Home.dart';
 import 'package:trade_app/widgets/UserNavBar.dart';
 import 'Pages/MyTrades.dart';
-import 'util.dart'; // Make sure this has the `allTitles` list
-import 'theme.dart'; // Make sure `MaterialTheme` is implemented correctly
+import 'util.dart'; 
+import 'theme.dart'; 
 import 'widgets/SearchBar.dart' as widgets;
+import 'pages/logIn.dart'; 
+
 void main() {
   runApp(const MyApp());
 }
@@ -15,13 +17,15 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brightness = View.of(context).platformDispatcher.platformBrightness;
+
     TextTheme textTheme = createTextTheme(context, "Roboto", "Poppins");
     MaterialTheme theme = MaterialTheme(textTheme);
     return MaterialApp(
+
       title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
       theme: brightness == Brightness.light ? theme.light() : theme.dark(),
-      home: const MyHomePage(title: ''),
+      home: const LoginPage(),
     );
   }
 }
@@ -59,4 +63,3 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 }
-
