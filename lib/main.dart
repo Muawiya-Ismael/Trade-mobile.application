@@ -6,33 +6,38 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'util.dart';
 import 'theme.dart';
+import 'package:trade_app/Pages/Home.dart';
+import 'package:trade_app/widgets/UserNavBar.dart';
+import 'Pages/MyTrades.dart';
+import 'widgets/SearchBar.dart' as widgets;
+import 'pages/logIn.dart'; 
 
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MyApp());
-}
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final materialTheme = MaterialTheme(Typography.material2021().black);
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+
     final brightness = View.of(context).platformDispatcher.platformBrightness;
 
-    // Retrieves the default theme for the platform
-    //TextTheme textTheme = Theme.of(context).textTheme;
-
-    // Use with Google Fonts package to use downloadable fonts
     TextTheme textTheme = createTextTheme(context, "Roboto", "Poppins");
-
     MaterialTheme theme = MaterialTheme(textTheme);
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
       title: 'Flutter Demo',
+      debugShowCheckedModeBanner: false,
       theme: brightness == Brightness.light ? theme.light() : theme.dark(),
+      
       home: UserController.user != null ? const HomePage() : const LoginPage(),
+
+      routes: {
+        '/home': (context)=>MyHomePage(title: ''),
+      },
+
     );
   }
 }
@@ -47,42 +52,28 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+   int _selectedIndex = 0;
 
-  void _incrementCounter() {
+  void _onItemTapped(int index) {
     setState(() {
-      _counter++;
+      _selectedIndex = index;
     });
   }
+
+  final List<Widget> _pages = [
+    Home(),
+    MyTrades(),
+    Center(child: Text('Favorites')),
+    ProfileManagementPage(),
+  ];
 
   @override
   Widget build(BuildContext context) {
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            const Text(
-              'You have pushed the button this many times:',
-            ),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ), // This trailing comma makes auto-formatting nicer for build methods.
+      body: _pages[_selectedIndex],
+      bottomNavigationBar: UserNavBar(selectedIndex: _selectedIndex, onItemTapped: _onItemTapped,),
+
     );
   }
 }
-

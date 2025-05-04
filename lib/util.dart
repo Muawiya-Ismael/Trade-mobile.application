@@ -13,6 +13,21 @@ TextTheme createTextTheme(BuildContext context, String bodyFontString, String di
     labelLarge: bodyTextTheme.labelLarge,
     labelMedium: bodyTextTheme.labelMedium,
     labelSmall: bodyTextTheme.labelSmall,
+
   );
+
   return textTheme;
 }
+
+const List<String> allTitles = [
+  'Flutter Basics',
+  'State Management',
+  'Networking in Flutter',
+  'Animations',
+  'Dart Fundamentals',
+  'Theme Customization',
+  'Navigation',
+  'Provider vs Bloc',
+  'Building UIs',
+  'Performance Optimization',
+];
