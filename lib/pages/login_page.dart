@@ -4,14 +4,14 @@ import '../controllers/google_auth_controller.dart';
 import 'home_page.dart';
 
 
-class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+class GoogleLoginPage extends StatefulWidget {
+  const GoogleLoginPage({super.key});
 
   @override
-  State<LoginPage> createState() => _LoginPageState();
+  State<GoogleLoginPage> createState() => _GoogleLoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage> {
+class _GoogleLoginPageState extends State<GoogleLoginPage> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme.bodyLarge;

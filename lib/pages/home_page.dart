@@ -19,7 +19,7 @@ class _HomePageState extends State<HomePage> {
               await UserController.signOut();
               if (mounted) {
                 Navigator.of(context).pushReplacement(MaterialPageRoute(
-                  builder: (context) => const LoginPage(),
+                  builder: (context) => const GoogleLoginPage(),
                 ));
               }
             },

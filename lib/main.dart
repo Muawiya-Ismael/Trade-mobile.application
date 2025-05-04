@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:trade_app/pages/home_page.dart';
-import 'package:trade_app/pages/login_page.dart';
-import 'controllers/google_auth_controller.dart';
+import 'package:trade_app/pages/profile_management_page.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'util.dart';
@@ -9,16 +7,16 @@ import 'theme.dart';
 import 'package:trade_app/Pages/Home.dart';
 import 'package:trade_app/widgets/UserNavBar.dart';
 import 'Pages/MyTrades.dart';
-import 'widgets/SearchBar.dart' as widgets;
 import 'pages/logIn.dart'; 
 
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(const MyApp());
+  runApp( MyApp());
+}
 
 class MyApp extends StatelessWidget {
-  final materialTheme = MaterialTheme(Typography.material2021().black);
+  //final materialTheme = MaterialTheme(Typography.material2021().black);
 
   @override
   Widget build(BuildContext context) {
@@ -28,15 +26,14 @@ class MyApp extends StatelessWidget {
     TextTheme textTheme = createTextTheme(context, "Roboto", "Poppins");
     MaterialTheme theme = MaterialTheme(textTheme);
     return MaterialApp(
-      title: 'Flutter Demo',
       debugShowCheckedModeBanner: false,
       theme: brightness == Brightness.light ? theme.light() : theme.dark(),
-      
-      home: UserController.user != null ? const HomePage() : const LoginPage(),
+      home: const LoginPage(),// UserController.user != null ? const MyHomePage(title: '',) :
 
-      routes: {
-        '/home': (context)=>MyHomePage(title: ''),
-      },
+  routes: {
+    '/home': (context)=>MyHomePage(title: '',),
+    '/login':(context)=>LoginPage(),
+  },
 
     );
   }
