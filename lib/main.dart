@@ -7,7 +7,7 @@ import 'theme.dart';
 import 'package:trade_app/Pages/Home.dart';
 import 'package:trade_app/widgets/UserNavBar.dart';
 import 'Pages/MyTrades.dart';
-import 'pages/logIn.dart'; 
+import 'pages/logIn.dart';
 
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,13 +21,13 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    final brightness = View.of(context).platformDispatcher.platformBrightness;
-
     TextTheme textTheme = createTextTheme(context, "Roboto", "Poppins");
     MaterialTheme theme = MaterialTheme(textTheme);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: brightness == Brightness.light ? theme.light() : theme.dark(),
+      theme: theme.light(),
+      darkTheme: theme.dark(),
+      themeMode: ThemeMode.system,
       home: const LoginPage(),// UserController.user != null ? const MyHomePage(title: '',) :
 
   routes: {
@@ -74,3 +74,44 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 }
+
+// class TradePage extends StatefulWidget {
+//   const TradePage({super.key});
+//
+//   @override
+//   State<TradePage> createState() => _TradePageState();
+// }
+//
+// class _TradePageState extends State<TradePage> {
+//   List<TradeCardModel> trades = [];
+//   void _getTrades(){
+//     trades = TradeCardModel.getTradeCardModel();
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     _getTrades();
+//     return Scaffold(
+//       appBar: AppBar(
+//         title: const Text('Trade Page'),
+//       ),
+//       body: SafeArea(
+//           child: ListView.builder(
+//             itemCount: trades.length,
+//             itemBuilder: (context, index) {
+//               return Padding(
+//                 padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+//                 child: TradeCard(tradeCardModel: trades[index]),
+//               );
+//             },
+//       ))
+//     );
+//   }
+// }
+
+
+
+
+
+
+

@@ -1,0 +1,55 @@
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:trade_app/widgets/trade_card/trade_item.dart';
+
+import '../../models/item_model.dart';
+
+class TradeItemsRow extends StatelessWidget {
+  final bool isCreatedByCurrentUser;
+  final ItemModel mainItem;
+  final List<ItemModel> optionItems;
+  const TradeItemsRow({super.key, this.isCreatedByCurrentUser = false, required this.mainItem, required this.optionItems});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+         TradeItem(
+          item:mainItem
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+          child: Column(
+            children: [
+              Tooltip(
+                message: 'Forward comparison',
+                waitDuration: const Duration(milliseconds: 400),
+                child: GestureDetector(
+                  onTap: isCreatedByCurrentUser
+                      ? () => print('User clicked forward arrow')
+                      : null,
+                  child: const Icon(Icons.arrow_forward, size: 32),
+                ),
+              ),
+              Tooltip(
+                message: 'Back comparison',
+                waitDuration: const Duration(milliseconds: 400),
+                child: GestureDetector(
+                  onTap: isCreatedByCurrentUser
+                      ? () => print('User clicked back arrow')
+                      : null,
+                  child: const Icon(Icons.arrow_back, size: 32),
+                ),
+              ),
+            ],
+          ),
+        ),
+         TradeItem(
+           item: optionItems[0],
+        ),
+      ],
+    );
+  }
+}

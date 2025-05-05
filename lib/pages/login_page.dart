@@ -14,7 +14,6 @@ class GoogleLoginPage extends StatefulWidget {
 class _GoogleLoginPageState extends State<GoogleLoginPage> {
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme.bodyLarge;
     return Scaffold(
       body: SafeArea(
         minimum: const EdgeInsets.all(20),
