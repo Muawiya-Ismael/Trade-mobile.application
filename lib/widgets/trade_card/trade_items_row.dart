@@ -2,8 +2,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:trade_app/widgets/trade_card/trade_item.dart';
+import 'package:trade_app/widgets/trade_card/trade_item_list.dart';
 
 import '../../models/item_model.dart';
+import '../../pages/trade_item_details_page.dart';
+import '../../pages/trade_items_options_page.dart';
 
 class TradeItemsRow extends StatelessWidget {
   final bool isCreatedByCurrentUser;
@@ -17,7 +20,15 @@ class TradeItemsRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
          TradeItem(
-          item:mainItem
+          item:mainItem,
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ItemDetailsPage(item: mainItem),
+              ),
+            );
+          },
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8.0),
@@ -46,10 +57,30 @@ class TradeItemsRow extends StatelessWidget {
             ],
           ),
         ),
-         TradeItem(
-           item: optionItems[0],
+        TradeItem(
+          item:optionItems[0],
+          onTap: () {
+            if(optionItems.length > 1) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => TradeItemsOptionsPage(items: optionItems),
+                ),
+              );
+            } else {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ItemDetailsPage(item: optionItems[0]),
+                ),
+              );
+            }
+          },
+          optionCount: optionItems.length ?? 0,
         ),
       ],
     );
   }
 }
+
+

@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:trade_app/models/trade_card_model.dart';
 import 'package:trade_app/widgets/trade_card/trade_items_row.dart';
+import '../../pages/trade_item_details_page.dart';
 import 'action_buttons_row.dart';
 import 'card_header.dart';
 import 'description_box.dart';
@@ -30,8 +31,16 @@ class TradeCard extends StatelessWidget {
 
             const SizedBox(height: 16),
             DescriptionBox(
+              mortgaged: tradeCardModel.mortgaged,
               description: tradeCardModel.tradeItems.mainItem.description,
-              amount: tradeCardModel.mortgaged,
+              onTap: () {
+                Navigator.push(
+                  context,
+                    MaterialPageRoute(
+                    builder: (context) => ItemDetailsPage(item: tradeCardModel.tradeItems.mainItem),
+                    ),
+                  );
+                },
             ),
             if (!tradeCardModel.isCreatedByCurrentUser) const SizedBox(height: 16),
             if (!tradeCardModel.isCreatedByCurrentUser) ActionButtonsRow(),
