@@ -29,18 +29,18 @@ class TradeCardModel {
         mortgaged: 1000,
         isCreatedByCurrentUser: true,
         tradeItems: TradeItemsModel(
-          mainItem: ItemModel(
+          mainItem: TradeItemModel(
             name: 'Main Item 1',
             description: 'Description of Main Item 1 Description of Main Item 1',
             images: ['assets/images/item_images/book1.jpg','assets/images/item_images/book2.jpg','assets/images/item_images/book4.jpg','assets/images/item_images/book5.jpg','assets/images/item_images/book6.jpg'],
           ),
           optionItems: [
-            ItemModel(
+            TradeItemModel(
               name: 'Option Item 2',
               description: 'Description of Option Item 2',
               images: ['assets/images/item_images/book2.jpg','assets/images/item_images/book4.jpg','assets/images/item_images/book5.jpg'],
             ),
-            ItemModel(
+            TradeItemModel(
               name: 'Option Item 3',
               description: 'Description of Option Item 3',
               images: ['assets/images/item_images/book3.jpg','assets/images/item_images/book1.jpg'],
@@ -55,18 +55,18 @@ class TradeCardModel {
         date: '2025-05-19',
         isCreatedByCurrentUser: false,
         tradeItems: TradeItemsModel(
-          mainItem: ItemModel(
+          mainItem: TradeItemModel(
             name: 'Main Item 4',
-            description: 'Description of Main Item 4 Description of Main Item 4',
+            description: 'Description of Main Item 4 DeDescription of Main Item 4 Description of Main Item 4scription of Main Item 4Description of Main Item 4 Description of Main Item 4Description of Main Item 4 Description of Main Item 4Description of Main Item 4 Description of Main Item 4Description of Main Item 4 Description of Main Item 4',
             images: ['assets/images/item_images/book4.jpg','assets/images/item_images/book4.jpg','assets/images/item_images/book5.jpg'],
           ),
           optionItems: [
-            ItemModel(
+            TradeItemModel(
               name: 'Option Item 3',
               description: 'Description of Option Item 3 ,Description of Option Item 3wfdsc',
               images: ['assets/images/item_images/book3.jpg','assets/images/item_images/book1.jpg'],
             ),
-            ItemModel(
+            TradeItemModel(
               name: 'Option Item 1',
               description: 'Description of Option Item 1',
               images: ['assets/images/item_images/book1.jpg'],
@@ -81,18 +81,18 @@ class TradeCardModel {
         date: '2025-05-19',
         isCreatedByCurrentUser: false,
         tradeItems: TradeItemsModel(
-          mainItem: ItemModel(
+          mainItem: TradeItemModel(
             name: 'Main Item 5',
             description: 'Description of Main Item 5 Description of Main Item 5',
             images: ['assets/images/item_images/book5.jpg'],
           ),
           optionItems: [
-            ItemModel(
+            TradeItemModel(
               name: 'Option Item 6',
               description: 'Description of Option Item 6',
               images: ['assets/images/item_images/book6.jpg'],
             ),
-            ItemModel(
+            TradeItemModel(
               name: 'Option Item 1',
               description: 'Description of Option Item 1',
               images: ['assets/images/item_images/book1.jpg'],
@@ -107,13 +107,13 @@ class TradeCardModel {
         date: '2022-02-12',
         isCreatedByCurrentUser: false,
         tradeItems: TradeItemsModel(
-          mainItem: ItemModel(
+          mainItem: TradeItemModel(
             name: 'Main Item 5',
             description: 'Description of Main Item 5 Description of Main Item 5',
             images: ['assets/images/item_images/book5.jpg'],
           ),
           optionItems: [
-            ItemModel(
+            TradeItemModel(
               name: 'Option Item 6',
               description: 'Description of Option Item 6',
               images: ['assets/images/item_images/book6.jpg','assets/images/item_images/book2.jpg''assets/images/item_images/book3.jpg'],

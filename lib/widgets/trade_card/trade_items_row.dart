@@ -10,8 +10,8 @@ import '../../pages/trade_items_options_page.dart';
 
 class TradeItemsRow extends StatelessWidget {
   final bool isCreatedByCurrentUser;
-  final ItemModel mainItem;
-  final List<ItemModel> optionItems;
+  final TradeItemModel mainItem;
+  final List<TradeItemModel> optionItems;
   const TradeItemsRow({super.key, this.isCreatedByCurrentUser = false, required this.mainItem, required this.optionItems});
 
   @override

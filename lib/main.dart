@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:trade_app/pages/Trades_page.dart';
 import 'package:trade_app/pages/profile_management_page.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:trade_app/pages/trade_item_details_page.dart';
@@ -32,7 +33,7 @@ class MyApp extends StatelessWidget {
       theme: theme.light(),
       darkTheme: theme.dark(),
       themeMode: ThemeMode.system,
-      home:TradePage(), //const LoginPage(),// UserController.user != null ? const MyHomePage(title: '',) :
+      home:TradesPage(), //const LoginPage(),// UserController.user != null ? const MyHomePage(title: '',) :
 
   // routes: {
   //   '/home': (context)=>MyHomePage(title: '',),
@@ -78,49 +79,6 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 }
-
-class TradePage extends StatefulWidget {
-  const TradePage({super.key});
-
-  @override
-  State<TradePage> createState() => _TradePageState();
-}
-
-class _TradePageState extends State<TradePage> {
-  List<TradeCardModel> trades = [];
-  void _getTrades(){
-    trades = TradeCardModel.getTradeCardModel();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    _getTrades();
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Trade Page'),
-      ),
-      body: SafeArea(
-          child: ListView.builder(
-            itemCount: trades.length,
-            itemBuilder: (context, index) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
-                child: TradeCard(tradeCardModel: trades[index]),
-              );
-            },
-      ))
-    );
-  }
-}
-
-
-// ItemDetailsPage(item: ItemModel(
-// name: 'Option Item 2',
-// description: 'Description of Option Item 2 Description of Option Item 2 Description of Option Item 2 sdfasdfasdfasdfasdfasdfafdadfadfadfadfasdfafdon ',
-// images: ['assets/images/item_images/book2.jpg','assets/images/item_images/book3.jpg','assets/images/item_images/book1.jpg','assets/images/item_images/book4.jpg','assets/images/item_images/book5.jpg','assets/images/item_images/book6.jpg'],
-// ),)
-
-
 
 
 

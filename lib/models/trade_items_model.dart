@@ -1,8 +1,8 @@
 import 'item_model.dart';
 
 class TradeItemsModel{
-  final ItemModel mainItem;
-  final List<ItemModel> optionItems;
+  final TradeItemModel mainItem;
+  final List<TradeItemModel> optionItems;
 
   TradeItemsModel({
     required this.mainItem,

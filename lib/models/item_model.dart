@@ -1,9 +1,9 @@
-class ItemModel{
+class TradeItemModel{
   final String name;
   final String description;
   final List<String> images;
 
-  ItemModel({
+  TradeItemModel({
     required this.name,
     required this.description,
     required this.images,
