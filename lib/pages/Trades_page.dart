@@ -1,11 +1,6 @@
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-
-import '../models/trade_card_model.dart';
-import '../widgets/trade_card/trade_card.dart';
-
-import 'package:flutter/material.dart';
 import '../models/trade_card_model.dart';
 import '../widgets/trade_card/trade_card.dart';
 

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:trade_app/pages/trade_item_details_page.dart';
 import '../models/item_model.dart';
-import '../widgets/trade_card/trade_card.dart';
 import '../widgets/trade_card/trade_item_list.dart';
 
 class TradeItemsOptionsPage extends StatelessWidget {

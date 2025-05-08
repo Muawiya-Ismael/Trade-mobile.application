@@ -2,17 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:trade_app/pages/Trades_page.dart';
 import 'package:trade_app/pages/profile_management_page.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:trade_app/pages/trade_item_details_page.dart';
-import 'package:trade_app/widgets/trade_card/trade_card.dart';
+import 'Pages/MyTrades.dart';
 import 'firebase_options.dart';
-import 'models/item_model.dart';
-import 'models/trade_card_model.dart';
 import 'util.dart';
 import 'theme.dart';
 import 'package:trade_app/Pages/Home.dart';
 import 'package:trade_app/widgets/UserNavBar.dart';
-import 'Pages/MyTrades.dart';
-import 'pages/logIn.dart';
+
 
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();

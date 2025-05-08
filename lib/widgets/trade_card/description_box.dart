@@ -1,8 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../../models/item_model.dart';
-import '../../pages/trade_item_details_page.dart';
 
 class DescriptionBox extends StatelessWidget {
   final int mortgaged;
