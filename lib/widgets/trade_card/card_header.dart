@@ -1,106 +1,76 @@
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-
-import '../dialog/confirmation_dialog.dart';
+import '../card_header/card_menu_button.dart';
+import '../card_header/date_text.dart';
+import '../card_header/profile_avatar.dart';
+import 'package:flutter/material.dart';
+import '../card_header/card_menu_button.dart';
+import '../card_header/date_text.dart';
+import '../card_header/profile_avatar.dart';
 
 class CardHeader extends StatelessWidget {
   final bool showMenu;
   final String name;
   final String profileImage;
   final String date;
+  final VoidCallback? onDelete;
+  final double minWidthToShowDate = 300; // Adjust this threshold as needed
 
-  const CardHeader({super.key, this.showMenu = false, required this.name, required this.profileImage, required this.date});
+  const CardHeader({
+    super.key,
+    this.showMenu = false,
+    required this.name,
+    required this.profileImage,
+    required this.date,
+    this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Row(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bool showDate = constraints.maxWidth > minWidthToShowDate;
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            profileImage.isNotEmpty
-                ? ClipOval(
-              child: Image.asset(
-                profileImage,
-                width: 40,
-                height: 40,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: theme.colorScheme.surfaceBright,
+            Flexible(
+              child: Row(
+                children: [
+                  ProfileAvatar(imagePath: profileImage),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Text(
+                      name,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    child: Icon(Icons.person, size: 24),
-                  );
-                },
-              ),
-            )
-                : Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: theme.colorScheme.surfaceBright,
-              ),
-              child: Icon(Icons.person, size: 24),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              name,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.primary,
-              ),
-            ),
-          ],
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            Text(date, style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.secondary,
-            ),),
-            if (showMenu) ...[
-              PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert),
-                onSelected: (value) {
-                  if (value == 'delete') {
-                    showDialog(
-                      context: context,
-                      builder: (context) =>
-                          ConfirmationDialog(
-                            onConfirmed: () {
-                              // TODO: Your delete logic
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Trade deleted')),
-                              );
-                            },
-                            actionButtonName: 'Delete',
-                            title: 'Confirm Deletion',
-                            content: 'Are you sure you want to delete this trade?',
-                            massageAfterAction: 'Trade deleted',
-                          ),
-                    );
-                  }
-                },
-                itemBuilder: (context) =>
-                [
-                  const PopupMenuItem(
-                    value: 'delete',
-                    child: Text('Delete'),
                   ),
                 ],
               ),
-            ]
+            ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (showDate) DateText(date: date),
+                if (showMenu)
+                  CardMenuButton(
+                    onDelete: onDelete ?? () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Trade deleted')),
+                      );
+                    },
+                  ),
+              ],
+            ),
           ],
-        ),
-      ],
+        );
+      },
     );
   }
 }
