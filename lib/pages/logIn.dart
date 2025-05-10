@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../controllers/auth.dart';
 import 'package:trade_app/pages/singUp.dart';
 
+
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -64,10 +65,29 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
       // Delay navigation to allow the flush message to show
       await Future.delayed(const Duration(milliseconds: 1800));
       if (mounted) {
-        Navigator.pushReplacementNamed(context, '/home');
+        Navigator.pushNamedAndRemoveUntil(context, '/home',(route) => false);
       }
     } else {
       _showFlushMessage("Please verify your email before logging in.", isError: true);
+    }
+
+    setState(() => _loading = false);
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    setState(() => _loading = true);
+
+    final (user, error) = await _authController.signInWithGoogle();
+
+    if (error != null) {
+      _showFlushMessage(error, isError: true);
+    } else if (user != null) {
+      _showFlushMessage("Google login successful!");
+
+      await Future.delayed(const Duration(milliseconds: 1800));
+      if (mounted) {
+        Navigator.pushNamedAndRemoveUntil(context, '/home',(route) => false);
+      }
     }
 
     setState(() => _loading = false);
@@ -260,7 +280,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
       height: 56,
       width: double.infinity,
       child: ElevatedButton.icon(
-        onPressed: () {}, // @Muawiya  Add Google sign-in logic
+        onPressed: _handleGoogleSignIn, // @Muawiya  Add Google sign-in logic
         icon: Image.asset('assets/images/google_icon.png', height: 24),
         label: const Text('Continue with Google', style: TextStyle(fontWeight: FontWeight.w600)),
         style: ElevatedButton.styleFrom(
@@ -298,4 +318,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
       style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
     );
   }
+
+
+
 }
