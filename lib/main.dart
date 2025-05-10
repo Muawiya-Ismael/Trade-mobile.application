@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:trade_app/pages/profile_management_page.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'controllers/auth.dart';
 import 'firebase_options.dart';
 import 'util.dart';
 import 'theme.dart';
@@ -12,11 +13,21 @@ import 'pages/logIn.dart';
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
   runApp( MyApp());
 }
 
-class MyApp extends StatelessWidget {
-  //final materialTheme = MaterialTheme(Typography.material2021().black);
+
+class MyApp extends StatefulWidget {
+
+  const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  AuthController authController = AuthController();
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +39,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: brightness == Brightness.light ? theme.light() : theme.dark(),
-      home: const LoginPage(),// UserController.user != null ? const MyHomePage(title: '',) :
+      home: authController.isLoggedIn ? const MyHomePage(title: '',) : LoginPage(),
 
       routes: {
         '/home': (context)=>MyHomePage(title: '',),

@@ -99,7 +99,7 @@ class _SignupPageState extends State<SignupPage> {
         );
       }
     } else {
-      _showFlashMessage("Signup Failed", error ?? "Unknown error", Colors.red, Icons.error);
+      _showFlashMessage("Signup Failed", error?? "Unknown error", Colors.red, Icons.error);
     }
   }
 
@@ -120,15 +120,20 @@ class _SignupPageState extends State<SignupPage> {
                 Image.asset('assets/images/trade_panther_logo.png', height: 100),
                 const SizedBox(height: 24),
                 TextFormField(
-                  controller: _emailController,
-                  decoration: InputDecoration(
-                    hintText: 'Email',
-                    prefixIcon: const Icon(Icons.email_outlined),
-                    filled: true,
-                    fillColor: colorScheme.surfaceContainerHighest,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                  ),
-                  validator: (value) => value == null || value.isEmpty ? 'Please enter your email' : null,
+                    controller: _emailController,
+                    decoration: InputDecoration(
+                      hintText: 'Email',
+                      prefixIcon: const Icon(Icons.email_outlined),
+                      filled: true,
+                      fillColor: colorScheme.surfaceContainerHighest,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (value){
+                      if (value == null || value.isEmpty) return 'Please enter your email';
+                      if (!RegExp(r'^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) return 'Invalid email';
+                      return null;
+                    }
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
