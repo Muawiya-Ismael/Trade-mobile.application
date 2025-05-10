@@ -22,6 +22,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
 
   bool _obscurePassword = true;
   bool _loading = false;
+  bool _checkingAuth = true;
 
   @override
   void initState() {
@@ -35,7 +36,25 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
     _slideIn = Tween<Offset>(begin: const Offset(0, 0.1), end: Offset.zero)
         .animate(CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic));
 
-    _animationController.forward();
+    // Check authentication state before showing login page
+    _checkAuthentication().then((_) {
+      if (mounted) {
+        setState(() => _checkingAuth = false);
+        _animationController.forward();
+      }
+    });
+  }
+
+  Future<void> _checkAuthentication() async {
+    // Check if user is already logged in
+    final isAuthenticated = await _authController.checkAuthState();
+
+    if (isAuthenticated && mounted) {
+      // User is already logged in and verified, navigate to home
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.pushReplacementNamed(context, '/home');
+      });
+    }
   }
 
   @override
@@ -91,6 +110,16 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+
+    // Show loading indicator while checking authentication
+    if (_checkingAuth) {
+      return Scaffold(
+        backgroundColor: colorScheme.surface,
+        body: Center(
+          child: CircularProgressIndicator(color: colorScheme.primary),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
