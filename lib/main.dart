@@ -7,7 +7,7 @@ import 'theme.dart';
 import 'package:trade_app/Pages/Home.dart';
 import 'package:trade_app/widgets/UserNavBar.dart';
 import 'Pages/MyTrades.dart';
-import 'pages/logIn.dart'; 
+import 'pages/logIn.dart';
 
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,10 +30,10 @@ class MyApp extends StatelessWidget {
       theme: brightness == Brightness.light ? theme.light() : theme.dark(),
       home: const LoginPage(),// UserController.user != null ? const MyHomePage(title: '',) :
 
-  routes: {
-    '/home': (context)=>MyHomePage(title: '',),
-    '/login':(context)=>LoginPage(),
-  },
+      routes: {
+        '/home': (context)=>MyHomePage(title: '',),
+        '/login':(context)=>LoginPage(),
+      },
 
     );
   }
@@ -49,7 +49,7 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-   int _selectedIndex = 0;
+  int _selectedIndex = 0;
 
   void _onItemTapped(int index) {
     setState(() {

@@ -41,11 +41,11 @@ class _GoogleLoginPageState extends State<GoogleLoginPage> {
                     )));
               }
             },
-            icon: Image.asset(
-              'assets/Google-Symbol-300x300.png',
-              height: 24,
-              width: 24,
-            ),
+            // icon: Image.asset(
+            //   'assets/Google-Symbol-300x300.png',
+            //   height: 24,
+            //   width: 24,
+            // ),
             label: const Text("Sign in with Google"),
           ),
         ),
