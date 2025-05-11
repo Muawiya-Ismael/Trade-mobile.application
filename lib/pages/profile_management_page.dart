@@ -1,232 +1,479 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 
 class ProfileManagementPage extends StatelessWidget {
+  const ProfileManagementPage({super.key});
+
   @override
   Widget build(BuildContext context) {
-
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
+      backgroundColor: theme.colorScheme.background,
       appBar: AppBar(
-        title: Text('My Profile'),
-        backgroundColor: colorScheme.primary,
-        foregroundColor: colorScheme.onPrimary,
+        title: Text('My Account', style: theme.textTheme.titleLarge),
+        centerTitle: true,
+        elevation: 0,
+        backgroundColor: theme.colorScheme.surface,
+        foregroundColor: theme.colorScheme.onSurface,
       ),
-
       body: ListView(
-        padding: EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         children: [
-          Center(
-            child: Column(
-              children: [
-
-                CircleAvatar(
-                  radius: 50,
-                  backgroundColor: colorScheme.primaryContainer,
-                  child: Icon(
-                    Icons.person,
-                    size: 60,
-                    color: colorScheme.onPrimaryContainer,
-                  ),
-                ),
-
-                SizedBox(height: 16),
-
-
-                Text(
-                  'Nassar',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-
-                Text(
-                  'nassar@gmail.com',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: colorScheme.outline,
-                  ),
-                ),
-
-                SizedBox(height: 30),
-              ],
-            ),
-          ),
-
-          _buildSectionTitle(context, 'Account Information'),
-
-          _buildInfoCard(
-            context,
-            'Username',
-            'Nassar',
-            Icons.person_outline,
-                () {
-
-              showDialog(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: Text('Edit Username'),
-                  content: Text('This would open an edit screen'),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text('OK'),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-
-          _buildInfoCard(
-            context,
-            'Email',
-            'nassar@gmail.com',
-            Icons.email_outlined,
-                () {},
-          ),
-
-          _buildInfoCard(
-            context,
-            'Password',
-            '••••••••',
-            Icons.lock_outline,
-                () {},
-          ),
-
-          SizedBox(height: 20),
-
-
-          _buildSectionTitle(context, 'Help & Support'),
-
-          _buildSimpleCard(
-            context,
-            'Contact Us',
-            Icons.chat_bubble_outline,
-                () {},
-          ),
-
-          _buildSimpleCard(
-            context,
-            'Frequently Asked Questions',
-            Icons.help_outline,
-                () {},
-          ),
-
-          _buildSimpleCard(
-            context,
-            'Privacy Policy',
-            Icons.policy_outlined,
-                () {},
-          ),
-
-          SizedBox(height: 30),
-
-
-          ElevatedButton(
-            onPressed: () {
-
-            },
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                'Log Out',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-          ),
-
-          SizedBox(height: 20),
+          const _ProfileHeader(),
+          const SizedBox(height: 24),
+          _SectionTitle('Account Information', theme),
+          _AccountInfoCard(onEdit: _showEditDialog),
+          const SizedBox(height: 24),
+          _SectionTitle('Payment Methods', theme),
+          _PaymentCard(onEdit: _showCardEditDialog),
+          const SizedBox(height: 24),
+          _SectionTitle('Help & Support', theme),
+          _HelpCard(onCloseAccount: _startCloseAccountFlow),
+          const SizedBox(height: 24),
+          const _ActionButtons(),
         ],
       ),
     );
   }
 
+  void _showEditDialog(BuildContext context, String field) {
+    final controller = TextEditingController();
+    final isPassword = field == 'Password';
+    final theme = Theme.of(context);
 
-  Widget _buildSectionTitle(BuildContext context, String title) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 10, top: 10),
-      child: Text(
-        title,
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-          color: Theme.of(context).colorScheme.primary,
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text('Edit $field', style: theme.textTheme.titleMedium),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
         ),
-      ),
-    );
-  }
-
-  Widget _buildInfoCard(
-      BuildContext context,
-      String title,
-      String detail,
-      IconData icon,
-      VoidCallback onTap,
-      ) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Card(
-      margin: EdgeInsets.only(bottom: 12),
-      color: colorScheme.surfaceContainerLowest,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: colorScheme.outlineVariant),
-      ),
-      child: ListTile(
-        leading: Icon(icon, color: colorScheme.primary),
-        title: Text(title),
-        subtitle: Text(
-          detail,
-          style: TextStyle(
-            fontWeight: FontWeight.w500,
-            color: colorScheme.onSurface,
+        content: TextField(
+          controller: controller,
+          obscureText: isPassword,
+          decoration: InputDecoration(
+            hintText: 'Enter new $field',
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+            filled: true,
+            fillColor: theme.colorScheme.surface,
           ),
         ),
-        trailing: Icon(Icons.edit, color: colorScheme.primary),
-        onTap: onTap,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            style: TextButton.styleFrom(
+              foregroundColor: theme.colorScheme.primary,
+            ),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: theme.colorScheme.onPrimary,
+            ),
+            child: const Text('Save'),
+          ),
+        ],
       ),
     );
   }
 
+  void _showCardEditDialog(BuildContext context) {
+    final cardCtrl = TextEditingController();
+    final expiryCtrl = TextEditingController();
+    final cvvCtrl = TextEditingController();
+    final theme = Theme.of(context);
 
-  Widget _buildSimpleCard(
-      BuildContext context,
-      String title,
-      IconData icon,
-      VoidCallback onTap,
-      ) {
-    final colorScheme = Theme.of(context).colorScheme;
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text('Edit Payment Method', style: theme.textTheme.titleMedium),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: cardCtrl,
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(16),
+              ],
+              decoration: InputDecoration(
+                labelText: 'Card Number',
+                border: const OutlineInputBorder(),
+                labelStyle: theme.textTheme.bodyMedium,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: expiryCtrl,
+                    decoration: InputDecoration(
+                      labelText: 'Expiry',
+                      hintText: 'MM/YY',
+                      border: const OutlineInputBorder(),
+                      labelStyle: theme.textTheme.bodyMedium,
+                    ),
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: cvvCtrl,
+                    decoration: InputDecoration(
+                      labelText: 'CVV',
+                      hintText: '123',
+                      border: const OutlineInputBorder(),
+                      labelStyle: theme.textTheme.bodyMedium,
+                    ),
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [LengthLimitingTextInputFormatter(3)],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            style: TextButton.styleFrom(
+              foregroundColor: theme.colorScheme.primary,
+            ),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: theme.colorScheme.onPrimary,
+            ),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _startCloseAccountFlow(BuildContext context) {
+    final theme = Theme.of(context);
+
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text('Close Account?', style: theme.textTheme.titleMedium),
+        content: Text(
+          'This action cannot be undone. All your data will be permanently removed.',
+          style: theme.textTheme.bodyMedium,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            style: TextButton.styleFrom(
+              foregroundColor: theme.colorScheme.primary,
+            ),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _confirmCloseAccount(context);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.colorScheme.error,
+              foregroundColor: theme.colorScheme.onError,
+            ),
+            child: const Text('Continue'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmCloseAccount(BuildContext context) {
+    final theme = Theme.of(context);
+
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text('Final Confirmation', style: theme.textTheme.titleMedium),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Please type "CLOSE" to confirm account closure.',
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              onChanged: (val) {
+                if (val.toUpperCase() == 'CLOSE') {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: const Text('Account closure in progress...'),
+                      backgroundColor: theme.colorScheme.error,
+                    ),
+                  );
+                }
+              },
+              decoration: InputDecoration(
+                hintText: 'Type CLOSE here',
+                border: const OutlineInputBorder(),
+                hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurface.withOpacity(0.6),
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            style: TextButton.styleFrom(
+              foregroundColor: theme.colorScheme.primary,
+            ),
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Column(
+      children: [
+        const CircleAvatar(
+          radius: 45,
+          backgroundImage: AssetImage('assets/profile.jpg'),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'NASSAR HAJ',
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'nassar@email.com',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onBackground.withOpacity(0.6),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  final String title;
+  final ThemeData theme;
+
+  const _SectionTitle(this.title, this.theme);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      title,
+      style: theme.textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.bold,
+      ),
+    );
+  }
+}
+
+class _AccountInfoCard extends StatelessWidget {
+  final Function(BuildContext, String) onEdit;
+  const _AccountInfoCard({required this.onEdit});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
 
     return Card(
-      margin: EdgeInsets.only(bottom: 12),
-      color: colorScheme.surfaceContainerLowest,
-      elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: colorScheme.outlineVariant),
       ),
-      child: ListTile(
-        leading: Icon(icon, color: colorScheme.primary),
-        title: Text(title),
-        trailing: Icon(Icons.arrow_forward_ios, size: 16, color: colorScheme.outline),
-        onTap: onTap,
+      elevation: 2,
+      color: theme.colorScheme.surface,
+      child: Column(
+        children: [
+          ListTile(
+            title: Text('Name', style: theme.textTheme.titleSmall),
+            subtitle: Text('Nassar', style: theme.textTheme.bodyMedium),
+            trailing: IconButton(
+              icon: Icon(Icons.edit, color: theme.colorScheme.primary),
+              onPressed: () => onEdit(context, 'Name'),
+            ),
+          ),
+          Divider(height: 0, color: theme.colorScheme.outline.withOpacity(0.2)),
+          ListTile(
+            title: Text('Email', style: theme.textTheme.titleSmall),
+            subtitle: Text('nassar@email.com', style: theme.textTheme.bodyMedium),
+            trailing: Icon(
+              Icons.lock_outline,
+              color: theme.colorScheme.onSurface.withOpacity(0.4),
+            ),
+          ),
+          Divider(height: 0, color: theme.colorScheme.outline.withOpacity(0.2)),
+          ListTile(
+            title: Text('Password', style: theme.textTheme.titleSmall),
+            subtitle: Text('••••••••', style: theme.textTheme.bodyMedium),
+            trailing: IconButton(
+              icon: Icon(Icons.edit, color: theme.colorScheme.primary),
+              onPressed: () => onEdit(context, 'Password'),
+            ),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+class _PaymentCard extends StatelessWidget {
+  final Function(BuildContext) onEdit;
+  const _PaymentCard({required this.onEdit});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    const virtualBalance = '\$1,000 ';
+
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      elevation: 2,
+      color: theme.colorScheme.surface,
+      child: Column(
+        children: [
+          ListTile(
+            title: Text('Visa **** 1234', style: theme.textTheme.titleSmall),
+            subtitle: Text('Expires 12/24', style: theme.textTheme.bodyMedium),
+            trailing: IconButton(
+              icon: Icon(Icons.edit, color: theme.colorScheme.primary),
+              onPressed: () => onEdit(context),
+            ),
+          ),
+          const Divider(height: 0),
+          ListTile(
+            title: Text(' Account Balance', style: theme.textTheme.titleSmall),
+            subtitle: Text(virtualBalance, style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.primary,
+              fontWeight: FontWeight.bold,
+            )),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HelpCard extends StatelessWidget {
+  final Function(BuildContext) onCloseAccount;
+  const _HelpCard({required this.onCloseAccount});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      elevation: 2,
+      color: theme.colorScheme.surface,
+      child: Column(
+        children: [
+          ListTile(
+            title: Text('FAQ', style: theme.textTheme.titleSmall),
+            trailing: Icon(
+              Icons.arrow_forward_ios,
+              size: 18,
+              color: theme.colorScheme.primary,
+            ),
+          ),
+          Divider(height: 0, color: theme.colorScheme.outline.withOpacity(0.2)),
+          ListTile(
+            title: Text('Contact Support', style: theme.textTheme.titleSmall),
+            trailing: Icon(
+              Icons.arrow_forward_ios,
+              size: 18,
+              color: theme.colorScheme.primary,
+            ),
+          ),
+          Divider(height: 0, color: theme.colorScheme.outline.withOpacity(0.2)),
+          ListTile(
+            title: Text('Close Account', style: theme.textTheme.titleSmall?.copyWith(
+              color: theme.colorScheme.error,
+            )),
+            trailing: Icon(
+              Icons.warning_amber_rounded,
+              size: 18,
+              color: theme.colorScheme.error,
+            ),
+            onTap: () => onCloseAccount(context),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActionButtons extends StatelessWidget {
+  const _ActionButtons();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ElevatedButton(
+          onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text('Logged out'),
+              backgroundColor: theme.colorScheme.secondary,
+            ),
+          ),
+          style: ElevatedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            backgroundColor: theme.colorScheme.primary,
+            foregroundColor: theme.colorScheme.onPrimary,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          child: const Text('Logout'),
+        ),
+      ],
     );
   }
 }
