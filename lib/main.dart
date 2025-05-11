@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:trade_app/pages/Trades_page.dart';
 import 'package:trade_app/pages/profile_management_page.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'controllers/auth.dart';
@@ -32,13 +33,13 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
 
-    final brightness = View.of(context).platformDispatcher.platformBrightness;
-
     TextTheme textTheme = createTextTheme(context, "Roboto", "Poppins");
     MaterialTheme theme = MaterialTheme(textTheme);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: brightness == Brightness.light ? theme.light() : theme.dark(),
+      theme: theme.light(),
+      darkTheme: theme.dark(),
+      themeMode: ThemeMode.system,
       home: authController.isLoggedIn ? const MyHomePage(title: '',) : LoginPage(),
 
       routes: {
