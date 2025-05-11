@@ -1,5 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../controllers/auth.dart';
+
+Future<void> _handleLogout(BuildContext context) async {
+  final authController = AuthController();
+  await authController.signOut();
+
+  Navigator.pushReplacementNamed(context, '/login');
+}
+
+
 
 class ProfileManagementPage extends StatelessWidget {
   @override
@@ -128,9 +138,8 @@ class ProfileManagementPage extends StatelessWidget {
 
 
           ElevatedButton(
-            onPressed: () {
+    onPressed: () => _handleLogout(context),
 
-            },
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
               child: Text(

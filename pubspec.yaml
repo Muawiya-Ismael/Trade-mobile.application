@@ -28,6 +28,9 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  shared_preferences: ^2.2.0
+  another_flushbar: ^1.10.30
+
   flutter:
     sdk: flutter
 
@@ -58,6 +61,7 @@ flutter:
   uses-material-design: true
   # Add this assets section to properly register your image files
   assets:
+    - assets/
     - assets/images/
     - assets/images/item_images/
   # To add assets to your application, add an assets section, like this:

@@ -2,22 +2,33 @@ import 'package:flutter/material.dart';
 import 'package:trade_app/pages/Trades_page.dart';
 import 'package:trade_app/pages/profile_management_page.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'Pages/MyTrades.dart';
+import 'controllers/auth.dart';
 import 'firebase_options.dart';
 import 'util.dart';
 import 'theme.dart';
 import 'package:trade_app/Pages/Home.dart';
 import 'package:trade_app/widgets/UserNavBar.dart';
-
+import 'Pages/MyTrades.dart';
+import 'pages/logIn.dart';
 
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
   runApp( MyApp());
 }
 
-class MyApp extends StatelessWidget {
-  //final materialTheme = MaterialTheme(Typography.material2021().black);
+
+class MyApp extends StatefulWidget {
+
+  const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  AuthController authController = AuthController();
 
   @override
   Widget build(BuildContext context) {
@@ -29,12 +40,12 @@ class MyApp extends StatelessWidget {
       theme: theme.light(),
       darkTheme: theme.dark(),
       themeMode: ThemeMode.system,
-      home:TradesPage(), //const LoginPage(),// UserController.user != null ? const MyHomePage(title: '',) :
+      home: authController.isLoggedIn ? const MyHomePage(title: '',) : LoginPage(),
 
-  // routes: {
-  //   '/home': (context)=>MyHomePage(title: '',),
-  //   '/login':(context)=>LoginPage(),
-  // },
+      routes: {
+        '/home': (context)=>MyHomePage(title: '',),
+        '/login':(context)=>LoginPage(),
+      },
 
     );
   }
@@ -50,7 +61,7 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-   int _selectedIndex = 0;
+  int _selectedIndex = 0;
 
   void _onItemTapped(int index) {
     setState(() {
@@ -75,8 +86,3 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 }
-
-
-
-
-
