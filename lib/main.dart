@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:trade_app/pages/Trades_page.dart';
 import 'package:trade_app/pages/profile_management_page.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'Pages/MyTrades.dart';
 import 'firebase_options.dart';
 import 'util.dart';
 import 'theme.dart';
 import 'package:trade_app/Pages/Home.dart';
 import 'package:trade_app/widgets/UserNavBar.dart';
-import 'Pages/MyTrades.dart';
-import 'pages/logIn.dart'; 
+
 
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,19 +22,19 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    final brightness = View.of(context).platformDispatcher.platformBrightness;
-
     TextTheme textTheme = createTextTheme(context, "Roboto", "Poppins");
     MaterialTheme theme = MaterialTheme(textTheme);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: brightness == Brightness.light ? theme.light() : theme.dark(),
-      home: const LoginPage(),// UserController.user != null ? const MyHomePage(title: '',) :
+      theme: theme.light(),
+      darkTheme: theme.dark(),
+      themeMode: ThemeMode.system,
+      home:TradesPage(), //const LoginPage(),// UserController.user != null ? const MyHomePage(title: '',) :
 
-  routes: {
-    '/home': (context)=>MyHomePage(title: '',),
-    '/login':(context)=>LoginPage(),
-  },
+  // routes: {
+  //   '/home': (context)=>MyHomePage(title: '',),
+  //   '/login':(context)=>LoginPage(),
+  // },
 
     );
   }
@@ -74,3 +75,8 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 }
+
+
+
+
+
