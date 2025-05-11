@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:trade_app/widgets/trade_participation_popup/participation_popup.dart';
+import '../../models/item_model.dart';
 import '../Buttons/icon_toggle_button.dart';
 
 class ActionButtonsRow extends StatelessWidget {
-  const ActionButtonsRow({super.key});
+  final List<TradeItemModel> items;
+  const ActionButtonsRow({super.key, required this.items});
 
   @override
   Widget build(BuildContext context) {
+    bool isParticipated = false;
     return LayoutBuilder(
       builder: (context, constraints) {
         final bool isNarrowScreen = constraints.maxWidth < 200;
@@ -25,10 +29,16 @@ class ActionButtonsRow extends StatelessWidget {
           tooltip: "Suggest a new trade option",
         );
 
-        final participateButton = const IconToggleButton(
+        final participateButton = IconToggleButton(
           iconOff: Icons.radio_button_unchecked,
           iconOn: Icons.radio_button_checked,
           tooltip: "Participate in this trade",
+          onPressed: () {
+              showDialog(
+                context: context,
+                builder: (context) => ParticipationPopUp(items: items),
+              );
+            },
         );
 
         // Action buttons group

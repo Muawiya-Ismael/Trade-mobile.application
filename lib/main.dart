@@ -40,12 +40,12 @@ class _MyAppState extends State<MyApp> {
       theme: theme.light(),
       darkTheme: theme.dark(),
       themeMode: ThemeMode.system,
-      home: authController.isLoggedIn ? const MyHomePage(title: '',) : LoginPage(),
+      home:TradesPage(), //authController.isLoggedIn ? const MyHomePage(title: '',) : LoginPage(),
 
-      routes: {
-        '/home': (context)=>MyHomePage(title: '',),
-        '/login':(context)=>LoginPage(),
-      },
+      // routes: {
+      //   '/home': (context)=>MyHomePage(title: '',),
+      //   '/login':(context)=>LoginPage(),
+      // },
 
     );
   }

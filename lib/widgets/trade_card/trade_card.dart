@@ -4,7 +4,7 @@ import 'package:trade_app/models/trade_card_model.dart';
 import 'package:trade_app/widgets/trade_card/trade_items_row.dart';
 import '../../pages/trade_item_details_page.dart';
 import 'action_buttons_row.dart';
-import 'card_header.dart';
+import 'trade_card_header.dart';
 import 'description_box.dart';
 
 class TradeCard extends StatelessWidget {
@@ -43,7 +43,7 @@ class TradeCard extends StatelessWidget {
                 },
             ),
             if (!tradeCardModel.isCreatedByCurrentUser) const SizedBox(height: 16),
-            if (!tradeCardModel.isCreatedByCurrentUser) ActionButtonsRow(),
+            if (!tradeCardModel.isCreatedByCurrentUser) ActionButtonsRow(items: tradeCardModel.tradeItems.optionItems,),
           ],
         ),
       ),
