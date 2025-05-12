@@ -61,7 +61,7 @@ class _TradesPageState extends State<TradesPage> {
                 return ListView.builder(
                   padding: const EdgeInsets.symmetric(
                     vertical: 8.0,
-                    horizontal: 16.0,
+                    horizontal: 8.0,
                   ),
                   itemCount: trades.length,
                   itemBuilder: (context, index) {

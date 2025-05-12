@@ -75,7 +75,7 @@ class TradeItemsRow extends StatelessWidget {
               );
             }
           },
-          optionCount: optionItems.length ?? 0,
+          optionCount: optionItems.length,
         ),
       ],
     );

@@ -60,6 +60,7 @@ class CardHeader extends StatelessWidget {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Trade deleted')),
                       );
+                      Navigator.of(context).pop();
                     },
                   ),
               ],
