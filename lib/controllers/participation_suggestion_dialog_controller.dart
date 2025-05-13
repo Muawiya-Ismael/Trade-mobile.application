@@ -6,7 +6,6 @@ import '../models/item_model.dart';
 class ParticipationSuggestionController {
   final List<TradeItemModel> items;
   final bool isSuggestionMode;
-
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController itemTitleController = TextEditingController();
 
@@ -53,8 +52,7 @@ class ParticipationSuggestionController {
 
   bool validate() {
     bool isValid = true;
-
-    if (isSuggestionMode) {
+    if (isSuggestionMode || selectedItem == null) {
       if (itemTitleController.text.trim().isEmpty) {
         itemError = "Please enter an item title";
         isValid = false;

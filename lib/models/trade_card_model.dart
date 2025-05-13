@@ -20,7 +20,7 @@ class TradeCardModel {
     this.mortgaged = 0,
   });
 
-  static List<TradeCardModel> getTradeCardModel(){
+    static List<TradeCardModel> getTradeCardModel(){
     return [
       TradeCardModel(
         profileImage: 'assets/images/user1.jpg',

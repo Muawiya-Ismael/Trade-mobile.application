@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:io';
-
 import 'image_thumbnails.dart';
+
 class ImagePickerSection extends StatelessWidget {
   final List<File> selectedImages;
   final VoidCallback onPickImages;
@@ -21,7 +21,6 @@ class ImagePickerSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
