@@ -27,6 +27,7 @@ class TradeCard extends StatelessWidget {
               isCreatedByCurrentUser: tradeCardModel.isCreatedByCurrentUser,
               mainItem: tradeCardModel.tradeItems.mainItem,
               optionItems:tradeCardModel.tradeItems.optionItems,
+              participatedItems: tradeCardModel.tradeItems.participatedItems,
             ),
 
             const SizedBox(height: 16),
