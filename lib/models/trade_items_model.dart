@@ -11,5 +11,4 @@ class TradeItemsModel{
     this.participatedItems = const [],
   });
 
-
 }
