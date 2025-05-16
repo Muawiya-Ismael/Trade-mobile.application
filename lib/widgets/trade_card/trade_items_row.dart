@@ -6,12 +6,14 @@ import 'package:trade_app/widgets/trade_card/trade_item.dart';
 import '../../models/item_model.dart';
 import '../../pages/trade_item_details_page.dart';
 import '../../pages/trade_items_options_page.dart';
+import '../../pages/trade_participated_items_page.dart';
 
 class TradeItemsRow extends StatelessWidget {
   final bool isCreatedByCurrentUser;
   final TradeItemModel mainItem;
   final List<TradeItemModel> optionItems;
-  const TradeItemsRow({super.key, this.isCreatedByCurrentUser = false, required this.mainItem, required this.optionItems});
+  final List<TradeItemModel> participatedItems;
+  const TradeItemsRow({super.key, this.isCreatedByCurrentUser = false, required this.mainItem, required this.optionItems, required this.participatedItems});
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +40,14 @@ class TradeItemsRow extends StatelessWidget {
                 waitDuration: const Duration(milliseconds: 400),
                 child: GestureDetector(
                   onTap: isCreatedByCurrentUser
-                      ? () => print('User clicked forward arrow')
+                      ? () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => TradeParticipatedItemsPage(items: participatedItems),
+                            ),
+                          );
+                        }
                       : null,
                   child: const Icon(Icons.arrow_forward, size: 32),
                 ),
@@ -48,7 +57,14 @@ class TradeItemsRow extends StatelessWidget {
                 waitDuration: const Duration(milliseconds: 400),
                 child: GestureDetector(
                   onTap: isCreatedByCurrentUser
-                      ? () => print('User clicked back arrow')
+                      ? () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => TradeParticipatedItemsPage(items: participatedItems),
+                            ),
+                          );
+                        }
                       : null,
                   child: const Icon(Icons.arrow_back, size: 32),
                 ),
@@ -75,7 +91,7 @@ class TradeItemsRow extends StatelessWidget {
               );
             }
           },
-          optionCount: optionItems.length ?? 0,
+          optionCount: optionItems.length,
         ),
       ],
     );

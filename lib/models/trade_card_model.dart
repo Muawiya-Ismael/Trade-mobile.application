@@ -20,7 +20,7 @@ class TradeCardModel {
     this.mortgaged = 0,
   });
 
-  static List<TradeCardModel> getTradeCardModel(){
+    static List<TradeCardModel> getTradeCardModel(){
     return [
       TradeCardModel(
         profileImage: 'assets/images/user1.jpg',
@@ -46,6 +46,18 @@ class TradeCardModel {
               images: ['assets/images/item_images/book3.jpg','assets/images/item_images/book1.jpg'],
             ),
           ],
+          participatedItems: [
+            TradeItemModel(
+              name: 'Participated Item 1',
+              description: 'Description of Participated Item 1',
+              images: ['assets/images/item_images/book1.jpg','assets/images/item_images/book4.jpg','assets/images/item_images/book5.jpg'],
+            ),
+            TradeItemModel(
+              name: 'Participated Item 2',
+              description: 'Description of Participated Item 2',
+              images: ['assets/images/item_images/book2.jpg','assets/images/item_images/book4.jpg','assets/images/item_images/book5.jpg'],
+            ),
+          ]
         ),
       ),
 

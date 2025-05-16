@@ -1,8 +1,8 @@
 
 import 'package:flutter/material.dart';
-import '../card_header/card_menu_button.dart';
-import '../card_header/date_text.dart';
-import '../card_header/profile_avatar.dart';
+import '../Trade_card_header/card_menu_button.dart';
+import '../Trade_card_header/date_text.dart';
+import '../Trade_card_header/profile_avatar.dart';
 
 class CardHeader extends StatelessWidget {
   final bool showMenu;
@@ -60,6 +60,7 @@ class CardHeader extends StatelessWidget {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Trade deleted')),
                       );
+                      Navigator.of(context).pop();
                     },
                   ),
               ],

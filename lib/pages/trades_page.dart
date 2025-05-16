@@ -1,8 +1,6 @@
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../models/trade_card_model.dart';
-import '../widgets/trade_card/trade_card.dart';
+import '../widgets/trade_card/trade_card.dart'; // Assuming correct import path
 
 class TradesPage extends StatefulWidget {
   const TradesPage({super.key});
@@ -14,17 +12,38 @@ class TradesPage extends StatefulWidget {
 class _TradesPageState extends State<TradesPage> {
   List<TradeCardModel> trades = [];
 
-  void _getTrades() {
+  @override
+  void initState() {
+    super.initState();
+    _getInitialTrades(); // Fetch initial trades only once
+  }
+
+  void _getInitialTrades() {
     trades = TradeCardModel.getTradeCardModel();
+  }
+
+  void _addNewTrade(TradeCardModel newTrade) {
+    setState(() {
+      trades.insert(0, newTrade); // Add the new trade to the beginning of the list
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    _getTrades();
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Trade Page'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.create),
+            onPressed: () async {
+              final newTrade = await Navigator.pushNamed(context, '/createTradePage');
+              if (newTrade is TradeCardModel) {
+                _addNewTrade(newTrade);
+              }
+            },
+          ),
+        ],
       ),
       body: SafeArea(
         child: LayoutBuilder(
@@ -41,7 +60,6 @@ class _TradesPageState extends State<TradesPage> {
                 }
 
                 if (isLandscape) {
-
                   return GridView.builder(
                     padding: const EdgeInsets.all(8),
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -61,7 +79,7 @@ class _TradesPageState extends State<TradesPage> {
                 return ListView.builder(
                   padding: const EdgeInsets.symmetric(
                     vertical: 8.0,
-                    horizontal: 16.0,
+                    horizontal: 8.0,
                   ),
                   itemCount: trades.length,
                   itemBuilder: (context, index) {
