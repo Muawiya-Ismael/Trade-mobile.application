@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
-import '../util.dart';
 
 class SearchBar extends StatefulWidget implements PreferredSizeWidget {
-  const SearchBar({super.key});
+  final List<String> suggestions;
+  final void Function(String) onQueryChanged;
+
+  const SearchBar({
+    super.key,
+    required this.suggestions,
+    required this.onQueryChanged,
+  });
 
   @override
   State<SearchBar> createState() => _SearchBarState();
@@ -31,12 +37,14 @@ class _SearchBarState extends State<SearchBar> {
                     BuildContext context,
                     SearchController controller,
                     ) {
-                  final filteredSuggestions = allTitles
-                      .where(
-                        (title) => title.toLowerCase().contains(
-                      controller.text.toLowerCase(),
-                    ),
-                  ).toList();
+                  // Notify parent of text changes as user types
+                  widget.onQueryChanged(controller.text);
+
+                  final filteredSuggestions = widget.suggestions
+                      .where((title) => title
+                      .toLowerCase()
+                      .contains(controller.text.toLowerCase()))
+                      .toList();
 
                   return filteredSuggestions.map((suggestion) {
                     return ListTile(
@@ -45,6 +53,7 @@ class _SearchBarState extends State<SearchBar> {
                         setState(() {
                           query = suggestion;
                         });
+                        widget.onQueryChanged(suggestion);
                         controller.closeView(suggestion);
                       },
                     );
@@ -53,27 +62,20 @@ class _SearchBarState extends State<SearchBar> {
               ),
             ),
           ),
-
           Padding(
-            padding: const EdgeInsets.only(left:6),
+            padding: const EdgeInsets.only(left: 6),
             child: IconButton(
-              icon: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primaryContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    padding: const EdgeInsets.all(7),
-                    child: Icon(
-                      Icons.notifications_outlined,
-                      size: 30,
-                      color: Theme.of(context).colorScheme.onPrimaryContainer,
-                    ),
-                  ),
-
-                ],
+              icon: Container(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                padding: const EdgeInsets.all(7),
+                child: Icon(
+                  Icons.notifications_outlined,
+                  size: 30,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                ),
               ),
               onPressed: () {
 
