@@ -19,50 +19,76 @@ class CategoryCard extends StatelessWidget {
       width: 120,
       height: 120,
       child: Card(
-        elevation: 2,
+        elevation: 4,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: colorScheme.outlineVariant,
-            width: 1,
-          ),
+          borderRadius: BorderRadius.circular(20),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                flex: 3,
-                child: bgImage.isNotEmpty
-                    ? Image.network(
-                  bgImage,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Icon(Icons.image),
-                )
-                    : Container(
-                  color: colorScheme.surfaceVariant,
-                  child: const Icon(Icons.category, size: 40),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Image or fallback content
+            bgImage.isNotEmpty
+                ? Image.network(
+              bgImage,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => _FallbackContent(colorScheme: colorScheme),
+            )
+                : _FallbackContent(colorScheme: colorScheme),
+
+            // Gradient overlay
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    Colors.black,
+                  ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                color: colorScheme.primaryContainer,
-                child: Text(
-                  title,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: colorScheme.onPrimaryContainer,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
+            ),
+
+            Positioned(
+              bottom: 12,
+              left: 12,
+              right: 12,
+              child: Text(
+                title,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  shadows: [
+                    Shadow(
+                      color: Colors.black.withAlpha(20),
+                      blurRadius: 2,
+                      offset: const Offset(1, 1),
+                    ),
+                  ],
                 ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
+    );
+  }
+}
+
+class _FallbackContent extends StatelessWidget {
+  final ColorScheme colorScheme;
+
+  const _FallbackContent({required this.colorScheme});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: colorScheme.surface,
+      child: const Icon(Icons.category, size: 40),
     );
   }
 }
