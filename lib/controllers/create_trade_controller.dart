@@ -80,6 +80,7 @@ class CreateTradeController {
       profileImage: 'assets/images/default_user.png',
       name: 'Current User',
       date: DateFormat('yyyy-MM-dd').format(DateTime.now()),
+      status: TradeStatus.success,
       isCreatedByCurrentUser: true,
       mortgaged: int.tryParse(escrowAmount.text.trim()) ?? 0,
       tradeItems: TradeItemsModel(
