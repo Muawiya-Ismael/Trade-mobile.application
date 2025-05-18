@@ -5,7 +5,7 @@ class ConfirmationDialog extends StatelessWidget {
   final String title;
   final String content;
   final String actionButtonName;
-  final String massageAfterAction;
+  final String cancelButtonName;
 
   const ConfirmationDialog({
     super.key,
@@ -13,7 +13,7 @@ class ConfirmationDialog extends StatelessWidget {
     required this.actionButtonName,
     required this.title,
     required this.content,
-    required this.massageAfterAction,
+    this.cancelButtonName = 'Cancel',
   });
 
   @override
@@ -24,11 +24,10 @@ class ConfirmationDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(cancelButtonName),
         ),
         TextButton(
           onPressed: () {
-            Navigator.of(context).pop();
             onConfirmed();
           },
           child: Text(actionButtonName),

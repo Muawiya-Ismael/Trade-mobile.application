@@ -24,7 +24,6 @@ class CardMenuButton extends StatelessWidget {
               actionButtonName: 'Delete',
               title: 'Confirm Deletion',
               content: 'Are you sure you want to delete this trade?',
-              massageAfterAction: 'Trade deleted',
             ),
           );
         }
