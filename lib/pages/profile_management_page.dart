@@ -21,8 +21,6 @@ Future<void> _handleLogout(BuildContext context) async {
 }
 
 
-
-
 class ProfileManagementPage extends StatefulWidget {
   const ProfileManagementPage({super.key});
 
@@ -41,7 +39,6 @@ class _ProfileManagementPageState extends State<ProfileManagementPage> {
     super.initState();
     _loadUserProfile();
   }
-
   Future<void> _loadUserProfile() async {
     setState(() {
       _isLoading = true;
@@ -350,7 +347,6 @@ class _ProfileManagementPageState extends State<ProfileManagementPage> {
               backgroundColor: theme.colorScheme.primary,
               foregroundColor: theme.colorScheme.onPrimary,
             ),
-            child: const Text('Save'),
           ),
         ],
       ),
