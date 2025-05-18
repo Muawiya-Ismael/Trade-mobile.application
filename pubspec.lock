@@ -59,7 +59,6 @@ packages:
     version: "1.1.2"
   cloud_firestore:
     dependency: "direct main"
-    dependency: "direct dev"
     description:
       name: cloud_firestore
       sha256: "6ca737017131a77940fdcca3e13bf6efb5633d50b83514bba24f5fd68e7f340f"
