@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 class CategoryCard extends StatelessWidget {
   final String title;
   final String bgImage;
+  final String href;
 
   const CategoryCard({
     super.key,
     required this.title,
     required this.bgImage,
+    required this.href,
   });
 
   @override
@@ -17,62 +19,63 @@ class CategoryCard extends StatelessWidget {
 
     return SizedBox(
       width: 120,
-      height: 120,
-      child: Card(
-        elevation: 4,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Image or fallback content
-            bgImage.isNotEmpty
-                ? Image.network(
-              bgImage,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => _FallbackContent(colorScheme: colorScheme),
-            )
-                : _FallbackContent(colorScheme: colorScheme),
+      height: 140,
+      child: GestureDetector(
+        onTap: () {
+          Navigator.pushNamed(context, href);
+        },
+        child: Card(
+          elevation: 4,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              bgImage.isNotEmpty
+                  ? Image.network(
+                bgImage,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    _FallbackContent(colorScheme: colorScheme),
+              )
+                  : _FallbackContent(colorScheme: colorScheme),
 
-            // Gradient overlay
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.transparent,
-                    Colors.black,
-                  ],
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withOpacity(0.3),
+                    ],
+                  ),
                 ),
               ),
-            ),
 
-            Positioned(
-              bottom: 12,
-              left: 12,
-              right: 12,
-              child: Text(
-                title,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  shadows: [
-                    Shadow(
-                      color: Colors.black.withAlpha(20),
-                      blurRadius: 2,
-                      offset: const Offset(1, 1),
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                  color: colorScheme.primary.withOpacity(0.8),
+                  child: Text(
+                    title,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
                     ),
-                  ],
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -87,7 +90,8 @@ class _FallbackContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: colorScheme.surface,
+      color: colorScheme.surfaceVariant,
+      alignment: Alignment.center,
       child: const Icon(Icons.category, size: 40),
     );
   }

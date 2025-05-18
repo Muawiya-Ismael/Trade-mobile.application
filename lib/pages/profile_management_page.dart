@@ -1,20 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../controllers/auth.dart';
-
-Future<void> _handleLogout(BuildContext context) async {
-  final authController = AuthController();
-  await authController.signOut();
-
-  Navigator.pushReplacementNamed(context, '/login');
-}
-
-
-
 class ProfileManagementPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -31,7 +19,6 @@ class ProfileManagementPage extends StatelessWidget {
           Center(
             child: Column(
               children: [
-
                 CircleAvatar(
                   radius: 50,
                   backgroundColor: colorScheme.primaryContainer,
@@ -44,7 +31,6 @@ class ProfileManagementPage extends StatelessWidget {
 
                 SizedBox(height: 16),
 
-
                 Text(
                   'Nassar',
                   style: TextStyle(
@@ -56,10 +42,7 @@ class ProfileManagementPage extends StatelessWidget {
 
                 Text(
                   'nassar@gmail.com',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: colorScheme.outline,
-                  ),
+                  style: TextStyle(fontSize: 16, color: colorScheme.outline),
                 ),
 
                 SizedBox(height: 30),
@@ -75,10 +58,10 @@ class ProfileManagementPage extends StatelessWidget {
             'Nassar',
             Icons.person_outline,
                 () {
-
               showDialog(
                 context: context,
-                builder: (context) => AlertDialog(
+                builder:
+                    (context) => AlertDialog(
                   title: Text('Edit Username'),
                   content: Text('This would open an edit screen'),
                   actions: [
@@ -105,11 +88,12 @@ class ProfileManagementPage extends StatelessWidget {
             'Password',
             '••••••••',
             Icons.lock_outline,
-                () {},
+                () {
+              Navigator.pushNamed(context, "/change_password");
+            },
           ),
 
           SizedBox(height: 20),
-
 
           _buildSectionTitle(context, 'Help & Support'),
 
@@ -136,25 +120,22 @@ class ProfileManagementPage extends StatelessWidget {
 
           SizedBox(height: 30),
 
-
           ElevatedButton(
-    onPressed: () => _handleLogout(context),
-
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                'Log Out',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
+            onPressed: () {
+              Navigator.pushReplacementNamed(context, '/login');
+            },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                'Log Out',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ),
@@ -164,7 +145,6 @@ class ProfileManagementPage extends StatelessWidget {
       ),
     );
   }
-
 
   Widget _buildSectionTitle(BuildContext context, String title) {
     return Padding(
@@ -213,7 +193,6 @@ class ProfileManagementPage extends StatelessWidget {
     );
   }
 
-
   Widget _buildSimpleCard(
       BuildContext context,
       String title,
@@ -233,7 +212,11 @@ class ProfileManagementPage extends StatelessWidget {
       child: ListTile(
         leading: Icon(icon, color: colorScheme.primary),
         title: Text(title),
-        trailing: Icon(Icons.arrow_forward_ios, size: 16, color: colorScheme.outline),
+        trailing: Icon(
+          Icons.arrow_forward_ios,
+          size: 16,
+          color: colorScheme.outline,
+        ),
         onTap: onTap,
       ),
     );

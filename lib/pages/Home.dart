@@ -66,8 +66,9 @@ class _HomeState extends State<Home> {
           final category = filteredCategories[index];
           final title = category['title'] ?? 'No Title';
           final bgImage = category['bgImage'] ?? '';
+          final href = category['href'] ?? '/home';
 
-          return CategoryCard(title: title, bgImage: bgImage);
+          return CategoryCard(title: title, bgImage: bgImage, href: href);
         },
       ),
     );

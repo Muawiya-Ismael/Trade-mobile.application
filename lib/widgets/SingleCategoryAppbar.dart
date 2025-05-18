@@ -23,6 +23,7 @@ class _SearchBarState extends State<SearchBar> {
   @override
   Widget build(BuildContext context) {
     return AppBar(
+
       toolbarHeight: 70,
       backgroundColor: Theme.of(context).colorScheme.primary,
       title: Row(
@@ -90,7 +91,7 @@ class _SearchBarState extends State<SearchBar> {
                 ),
                 padding: const EdgeInsets.all(7),
                 child: Icon(
-                  Icons.settings_outlined,
+                  Icons.add,
                   size: 30,
                   color: Theme.of(context).colorScheme.onPrimaryContainer,
                 ),
