@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/trade_card_model.dart';
 import '../widgets/trade_card/trade_card.dart'; // Assuming correct import path
+import '../widgets/SingleCategoryAppbar.dart' as widgets;
 
 class TradesPage extends StatefulWidget {
   const TradesPage({super.key});
@@ -31,20 +32,7 @@ class _TradesPageState extends State<TradesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Trade Page'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.create),
-            onPressed: () async {
-              final newTrade = await Navigator.pushNamed(context, '/createTradePage');
-              if (newTrade is TradeCardModel) {
-                _addNewTrade(newTrade);
-              }
-            },
-          ),
-        ],
-      ),
+      appBar: widgets.SearchBar(suggestions: [], onQueryChanged: (String ) {  },),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -94,3 +82,16 @@ class _TradesPageState extends State<TradesPage> {
     );
   }
 }
+
+// title: SearchBar(),
+// actions: [
+//   IconButton(
+//     icon: const Icon(Icons.create),
+//     onPressed: () async {
+//       final newTrade = await Navigator.pushNamed(context, '/createTradePage');
+//       if (newTrade is TradeCardModel) {
+//         _addNewTrade(newTrade);
+//       }
+//     },
+//   ),
+// ],

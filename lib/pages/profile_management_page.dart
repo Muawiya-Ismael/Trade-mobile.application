@@ -164,7 +164,8 @@ class _ProfileManagementPageState extends State<ProfileManagementPage> {
     final theme = Theme.of(context);
 
     if (field == 'Password') {
-      Navigator.pushNamed(context, '/reset-password');
+      //Navigator.pushNamed(context, '/reset-password');
+      Navigator.pushNamed(context, "/change_password");
       return;
     }
 
@@ -346,7 +347,7 @@ class _ProfileManagementPageState extends State<ProfileManagementPage> {
             style: ElevatedButton.styleFrom(
               backgroundColor: theme.colorScheme.primary,
               foregroundColor: theme.colorScheme.onPrimary,
-            ),
+            ), child: null,
           ),
         ],
       ),

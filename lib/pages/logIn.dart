@@ -266,7 +266,10 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
     return Align(
       alignment: Alignment.centerRight,
       child: TextButton(
-        onPressed: () {}, // Add reset password logic
+        onPressed: () {
+          // Navigate to reset password page
+          Navigator.pushNamed(context, '/forgot-password');
+        }, // Add reset password logic
         style: TextButton.styleFrom(foregroundColor: colorScheme.tertiary),
         child: const Text('Reset Password', style: TextStyle(fontWeight: FontWeight.w600)),
       ),
