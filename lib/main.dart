@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:trade_app/pages/create_trade_page.dart';
-import 'package:trade_app/pages/logIn.dart';
-import 'package:trade_app/pages/trade_item_details_page.dart';
-import 'package:trade_app/pages/trade_participated_items_page.dart';
-import 'package:trade_app/pages/trades_page.dart';
+import 'package:trade_app/pages/Trades_page.dart';
 import 'package:trade_app/pages/profile_management_page.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'controllers/auth.dart';
@@ -13,6 +9,7 @@ import 'theme.dart';
 import 'package:trade_app/Pages/Home.dart';
 import 'package:trade_app/widgets/UserNavBar.dart';
 import 'Pages/MyTrades.dart';
+import 'pages/logIn.dart';
 
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,14 +40,11 @@ class _MyAppState extends State<MyApp> {
       theme: theme.light(),
       darkTheme: theme.dark(),
       themeMode: ThemeMode.system,
-      home:TradesPage(), //authController.isLoggedIn ? const MyHomePage(title: '',) : LoginPage(),
+      home: authController.isLoggedIn ? const MyHomePage(title: '',) : LoginPage(),
 
       routes: {
         '/home': (context)=>MyHomePage(title: '',),
         '/login':(context)=>LoginPage(),
-        '/tradesPage':(context)=>TradesPage(),
-        '/createTradePage':(context)=>CreateTradePage(),
-        '/TradeParticipatedItemsPage':(context)=>TradeParticipatedItemsPage(items: [],),
       },
 
     );
