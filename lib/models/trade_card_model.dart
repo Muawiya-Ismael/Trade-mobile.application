@@ -1,40 +1,58 @@
+import 'package:json_annotation/json_annotation.dart';
 import 'package:trade_app/models/trade_items_model.dart';
 import 'item_model.dart';
 
-/// Enum to define the trade status
+part 'trade_card_model.g.dart';
+
+@JsonEnum() // Add this for the enum
 enum TradeStatus {
+  @JsonValue('success')
   success,
+  @JsonValue('pending')
   pending,
+  @JsonValue('cancelled')
   cancelled,
 }
 
+@JsonSerializable() // Add this annotation
 class TradeCardModel {
+  final String id;
+  final String uid;
+  final String categoryId;
   final String profileImage;
   final String name;
   final String date;
-  final bool isCreatedByCurrentUser;
   final TradeItemsModel tradeItems;
   final int mortgaged;
-  final TradeStatus status; // 🆕 Status field
+  final TradeStatus status; // Status field
 
   TradeCardModel({
+    required this.id,
+    required this.uid,
+    required this.categoryId,
     required this.profileImage,
     required this.name,
     required this.date,
-    required this.isCreatedByCurrentUser,
     required this.tradeItems,
     this.mortgaged = 0,
     required this.status,
   });
 
+  factory TradeCardModel.fromJson(Map<String, dynamic> json) =>
+      _$TradeCardModelFromJson(json);
+
+  Map<String, dynamic> toJson() => _$TradeCardModelToJson(this);
+
   static List<TradeCardModel> getTradeCardModel() {
     return [
       TradeCardModel(
+        id: '1',
+        uid: '1',
+        categoryId: '1',
         profileImage: 'assets/images/user1.jpg',
         name: 'John Doe',
         date: '2023-10-01',
         mortgaged: 1000,
-        isCreatedByCurrentUser: true,
         status: TradeStatus.success,
         tradeItems: TradeItemsModel(
           mainItem: TradeItemModel(
@@ -90,10 +108,12 @@ class TradeCardModel {
         ),
       ),
       TradeCardModel(
+        id: '2',
+        uid: '2',
+        categoryId: '2',
         profileImage: '',
         name: 'Ali Ahmed',
         date: '2025-05-19',
-        isCreatedByCurrentUser: false,
         status: TradeStatus.pending,
         tradeItems: TradeItemsModel(
           mainItem: TradeItemModel(
@@ -123,10 +143,12 @@ class TradeCardModel {
         ),
       ),
       TradeCardModel(
+        id: '3',
+        uid: '3',
+        categoryId: '3',
         profileImage: 'assets/images/user.png',
         name: 'Ali Ahmed',
         date: '2025-05-19',
-        isCreatedByCurrentUser: false,
         status: TradeStatus.cancelled,
         tradeItems: TradeItemsModel(
           mainItem: TradeItemModel(
@@ -149,10 +171,12 @@ class TradeCardModel {
         ),
       ),
       TradeCardModel(
+        id: '4',
+        uid: '4',
+        categoryId: '4',
         profileImage: 'assets/images/user.png',
         name: 'May You',
         date: '2022-02-12',
-        isCreatedByCurrentUser: false,
         status: TradeStatus.success,
         tradeItems: TradeItemsModel(
           mainItem: TradeItemModel(

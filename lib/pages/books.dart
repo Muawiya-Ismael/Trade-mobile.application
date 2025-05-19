@@ -30,6 +30,7 @@ class _BooksCategoryState extends State<Books> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: widgets.SearchBar(
+        categoryId: 'books',
         suggestions: suggestions,
         onQueryChanged: handleQueryChanged,
       ),

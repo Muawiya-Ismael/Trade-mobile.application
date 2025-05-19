@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 
+import '../pages/create_trade_page.dart';
+
 class SearchBar extends StatefulWidget implements PreferredSizeWidget {
+  final VoidCallback? onTradeCreated;
   final List<String> suggestions;
   final void Function(String) onQueryChanged;
+  final String categoryId;
 
   const SearchBar({
     super.key,
+    this.onTradeCreated,
     required this.suggestions,
     required this.onQueryChanged,
+    required this.categoryId,
   });
 
   @override
@@ -96,9 +102,17 @@ class _SearchBarState extends State<SearchBar> {
                   color: Theme.of(context).colorScheme.onPrimaryContainer,
                 ),
               ),
-              onPressed: () {
-                // Handle settings button press
-              },
+                onPressed: () async {
+                  final result = await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => CreateTradePage(categoryId: widget.categoryId),
+                    ),
+                  );
+                  if (result == true) {
+                    widget.onTradeCreated?.call();
+                  }
+                }
             ),
           ),
         ],

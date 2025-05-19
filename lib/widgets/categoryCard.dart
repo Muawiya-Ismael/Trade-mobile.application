@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:trade_app/pages/trades_page.dart';
+
+import '../services/firebase_service.dart';
 
 class CategoryCard extends StatelessWidget {
   final String title;
@@ -22,7 +25,12 @@ class CategoryCard extends StatelessWidget {
       height: 140,
       child: GestureDetector(
         onTap: () {
-          Navigator.pushNamed(context, href);
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => TradesPage(tradeRepository: FirebaseTradeService(), categoryId: href),
+            ),
+          );
         },
         child: Card(
           elevation: 4,

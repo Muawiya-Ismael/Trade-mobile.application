@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:trade_app/controllers/participation_suggestion_dialog_controller.dart';
+import 'package:trade_app/controllers/profile_data_controller.dart';
 import '../models/item_model.dart';
 import '../models/trade_card_model.dart';
 import '../models/trade_items_model.dart';
 import 'package:intl/intl.dart';
+import '../repositories/trade_repository.dart';
 import '../widgets/dialog/confirmation_dialog.dart';
 
 class CreateTradeController {
@@ -13,8 +15,12 @@ class CreateTradeController {
   final ImagePicker picker = ImagePicker();
   final formKey = GlobalKey<FormState>();
   final TextEditingController escrowAmount = TextEditingController();
+  final ProfileDataController profileDataController = ProfileDataController();
+  final TradeRepository _tradeRepository;
+  final String categoryId;
 
-  CreateTradeController() {
+
+  CreateTradeController(this.categoryId, {required TradeRepository tradeRepository}):_tradeRepository = tradeRepository{
     yourItemController = ParticipationSuggestionController(items: const[],);
     addPreferredItemController();
   }
@@ -52,11 +58,27 @@ class CreateTradeController {
         false;
   }
 
-  bool submit() {
+  // bool submit() {
+  //   if (formKey.currentState!.validate() &&
+  //       yourItemController.validate() &&
+  //       preferredItemsControllers.every((c) => c.validate())) {
+  //     return true;
+  //   }
+  //   return false;
+  // }
+
+  Future<bool> submit() async {
     if (formKey.currentState!.validate() &&
         yourItemController.validate() &&
         preferredItemsControllers.every((c) => c.validate())) {
-      return true;
+      try {
+        final trade = createTradeCard();
+        await _tradeRepository.createTrade(trade);
+        return true;
+      } catch (e) {
+        debugPrint('Error creating trade: $e');
+        return false;
+      }
     }
     return false;
   }
@@ -77,11 +99,13 @@ class CreateTradeController {
     }).toList();
 
     return TradeCardModel(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      uid: profileDataController.currentUserId,
+      categoryId: categoryId,
       profileImage: 'assets/images/default_user.png',
-      name: 'Current User',
+      name: profileDataController.currentUserName,
       date: DateFormat('yyyy-MM-dd').format(DateTime.now()),
-      status: TradeStatus.success,
-      isCreatedByCurrentUser: true,
+      status: TradeStatus.pending,
       mortgaged: int.tryParse(escrowAmount.text.trim()) ?? 0,
       tradeItems: TradeItemsModel(
         mainItem: yourItem,

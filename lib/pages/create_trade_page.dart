@@ -1,19 +1,31 @@
 import 'package:flutter/material.dart';
 import '../../controllers/participation_suggestion_dialog_controller.dart';
 import '../controllers/create_trade_controller.dart';
+import '../services/firebase_service.dart';
+import '../widgets/confirmation_messages/successful_confirmation_massage.dart';
 import '../widgets/trade_participation_suggestion_dialog/image_picker_section.dart';
 import '../widgets/trade_participation_suggestion_dialog/item_selector.dart';
 
 class CreateTradePage extends StatefulWidget {
-  const CreateTradePage({super.key});
+  final String categoryId;
+  const CreateTradePage({super.key, required this.categoryId});
 
   @override
   State<CreateTradePage> createState() => _CreateTradePageState();
 }
 
 class _CreateTradePageState extends State<CreateTradePage> {
-  final CreateTradeController _controller = CreateTradeController();
 
+  late final CreateTradeController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = CreateTradeController(
+      tradeRepository: FirebaseTradeService(),
+      widget.categoryId,
+    );
+  }
   @override
   void dispose() {
     _controller.dispose();
@@ -287,9 +299,10 @@ class _CreateTradePageState extends State<CreateTradePage> {
   }
   Widget _buildSubmitButtonSection() {
     return FilledButton(
-      onPressed: () {
-        if (_controller.submit()) {
-          Navigator.pop(context, _controller.createTradeCard());
+      onPressed: () async {
+        if (await _controller.submit()) {
+          Navigator.pop(context, true);
+          SuccessfulConfirmationMassage.show(context, "Trade created successfully!");
         } else {
           setState(() {});
         }
