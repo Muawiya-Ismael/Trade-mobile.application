@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:trade_app/pages/books.dart';
 import 'package:trade_app/pages/change_password_page.dart';
 import 'package:trade_app/pages/create_trade_page.dart';
-import 'package:trade_app/pages/forgot_password_page.dart';
 import 'package:trade_app/pages/profile_management_page.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:trade_app/pages/trade_participated_items_page.dart';
