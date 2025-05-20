@@ -85,21 +85,4 @@ class FirebaseTradeService implements TradeRepository {
       throw Exception('Failed to fetch category trades: $e');
     }
   }
-
-  @override
-  Future<void> updateTrade({
-    required String tradeId,
-    required TradeCardModel updatedTrade,
-  }) async {
-    try {
-      await _firestore
-          .collection('trades')
-          .doc(tradeId)
-          .update(updatedTrade.toJson());
-    } on FirebaseException catch (e) {
-      throw Exception('Firestore error: ${e.message}');
-    } catch (e) {
-      throw Exception('Failed to update trade: $e');
-    }
-  }
 }
