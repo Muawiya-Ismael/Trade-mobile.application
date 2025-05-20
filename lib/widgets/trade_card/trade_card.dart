@@ -1,8 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:trade_app/models/trade_card_model.dart';
+import 'package:trade_app/repositories/trade_participation_repository.dart';
 import 'package:trade_app/widgets/trade_card/trade_items_row.dart';
 import '../../controllers/profile_data_controller.dart';
+import '../../controllers/trades_page_controller.dart';
 import '../../pages/trade_item_details_page.dart';
 import 'action_buttons_row.dart';
 import 'trade_card_header.dart';
@@ -11,7 +13,10 @@ import 'description_box.dart';
 class TradeCard extends StatelessWidget {
   final TradeCardModel tradeCardModel;
   final VoidCallback? onDelete;
-  const TradeCard({super.key,required this.tradeCardModel ,this.onDelete});
+  final String tradeId;
+  final TradePageController tradePageController;
+
+  const TradeCard({super.key,required this.tradeCardModel ,this.onDelete,required this.tradeId, required this.tradePageController});
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +37,8 @@ class TradeCard extends StatelessWidget {
               mainItem: tradeCardModel.tradeItems.mainItem,
               optionItems:tradeCardModel.tradeItems.optionItems,
               participatedItems: tradeCardModel.tradeItems.participatedItems,
+              tradeId:tradeId,
+              tradePageController: tradePageController,
             ),
 
             const SizedBox(height: 16),
@@ -48,7 +55,12 @@ class TradeCard extends StatelessWidget {
                 },
             ),
             if (!(tradeCardModel.uid == profileDataController.currentUserId)) const SizedBox(height: 16),
-            if (!(tradeCardModel.uid == profileDataController.currentUserId)) ActionButtonsRow(items: tradeCardModel.tradeItems.optionItems,),
+            if (!(tradeCardModel.uid == profileDataController.currentUserId))
+              ActionButtonsRow(
+                items: tradeCardModel.tradeItems.optionItems,
+                tradeId: tradeId,
+                tradePageController: tradePageController,
+              ),
           ],
         ),
       ),

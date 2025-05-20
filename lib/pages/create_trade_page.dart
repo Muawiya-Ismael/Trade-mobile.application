@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../controllers/participation_suggestion_dialog_controller.dart';
 import '../controllers/create_trade_controller.dart';
-import '../services/firebase_service.dart';
+import '../services/firebase_trade_service.dart';
 import '../widgets/confirmation_messages/successful_confirmation_massage.dart';
 import '../widgets/trade_participation_suggestion_dialog/image_picker_section.dart';
 import '../widgets/trade_participation_suggestion_dialog/item_selector.dart';

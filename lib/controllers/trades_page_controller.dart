@@ -1,21 +1,31 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:trade_app/controllers/profile_data_controller.dart';
+import 'package:trade_app/models/item_model.dart';
 import 'package:trade_app/models/trade_card_model.dart';
 import 'package:trade_app/repositories/trade_repository.dart';
+import 'package:trade_app/services/firebase_trade_participation_service.dart';
+
+import '../repositories/trade_participation_repository.dart';
+import '../services/firebase_trade_service.dart';
 
 class TradePageController {
-  final TradeRepository _tradeRepository;
+  final TradeRepository _tradeRepository = FirebaseTradeService();
+  final TradeParticipationRepository _participationRepository = FirebaseTradeParticipationService();
+  final ProfileDataController profileDataController = ProfileDataController();
+
+
   final List<TradeCardModel> trades = [];
   bool isLoading = false;
+  bool isParticipatingLoading = false;
   final String categoryId;
+  final Map<String, bool> _participationStatus = {};
 
   VoidCallback? onStateChanged;
   Function(String)? onError;
 
-  TradePageController(this.categoryId,{required TradeRepository tradeRepository})
-      : _tradeRepository = tradeRepository;
-
+  TradePageController(this.categoryId);
 
   Future<void> loadTrades() async {
     _setLoading(true);
@@ -54,4 +64,74 @@ class TradePageController {
     onStateChanged = null;
     onError = null;
   }
+
+  void _setParticipatingLoading(bool loading) {
+    isParticipatingLoading = loading;
+    _notifyStateChanged();
+  }
+
+  Future<void> completeTrade(String tradeId) async {
+    try {
+      _setLoading(true);
+      final success = await _tradeRepository.finishTrade(tradeId);
+      if (success) {
+        await loadTrades();
+        _notifyStateChanged();
+      }
+    } catch (e) {
+      onError?.call('Error completing trade: $e');
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  Future<void> checkAllParticipationStatus() async {
+    try {
+      for (final trade in trades) {
+        _participationStatus[trade.id] = await _participationRepository.isParticipated(trade.id);
+      }
+      _notifyStateChanged();
+    } catch (e) {
+      onError?.call('Error checking participation status: $e');
+    }
+  }
+
+  Future<bool> participateInTrade(TradeItemModel item, String tradeId) async {
+    try {
+      _setParticipatingLoading(true);
+      final success = await _participationRepository.participateInTrade(item, tradeId);
+      if (success) {
+        _participationStatus[tradeId] = true;
+        await loadTrades();
+      }
+      return true;
+    } catch (e) {
+      onError?.call('Error participating in trade: $e');
+    } finally {
+      _setParticipatingLoading(false);
+    }
+    return false;
+  }
+
+  Future<bool> withdrawFromTrade(String tradeId) async {
+    try {
+      _setParticipatingLoading(true);
+      final success = await _participationRepository.withdrawFromTrade(tradeId);
+      if (success) {
+        _participationStatus[tradeId] = false;
+        await loadTrades();
+      }
+      return true;
+    } catch (e) {
+      onError?.call('Error withdrawing from trade: $e');
+    } finally {
+      _setParticipatingLoading(false);
+    }
+    return false;
+  }
+
+  bool isParticipated(String tradeId) {
+    return _participationStatus[tradeId] ?? false;
+  }
+
 }

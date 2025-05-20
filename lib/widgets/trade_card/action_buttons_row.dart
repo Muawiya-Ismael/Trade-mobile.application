@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import '../../controllers/trades_page_controller.dart';
 import '../../models/item_model.dart';
+import '../../repositories/trade_participation_repository.dart';
 import '../Buttons/icon_toggle_button.dart';
 import '../Buttons/participation_suggestion_toggle_button.dart';
 import '../confirmation_messages/successful_confirmation_massage.dart';
 
 class ActionButtonsRow extends StatelessWidget {
   final List<TradeItemModel> items;
-  const ActionButtonsRow({super.key, required this.items});
+  final String tradeId;
+  final TradePageController tradePageController;
+  const ActionButtonsRow({super.key, required this.items, required this.tradePageController, required this.tradeId});
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +36,8 @@ class ActionButtonsRow extends StatelessWidget {
           tooltip: "Suggest a new trade option",
           items: [],
           isSuggestionMode: true,
+          tradeId: tradeId,
+          tradePageController: tradePageController,
         );
 
         final participateButton = ParticipationSuggestionToggleButton(
@@ -40,6 +46,8 @@ class ActionButtonsRow extends StatelessWidget {
           tooltip: "Participate in this trade",
           items: items,
           isSuggestionMode: false,
+          tradeId: tradeId,
+          tradePageController: tradePageController,
         );
 
         // Action buttons group

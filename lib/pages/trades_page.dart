@@ -7,9 +7,8 @@ import '../widgets/trade_card/trade_card.dart';
 import '../widgets/SingleCategoryAppbar.dart' as widgets;
 
 class TradesPage extends StatefulWidget {
-  final TradeRepository tradeRepository;
   final String categoryId;
-  const TradesPage({super.key, required this.tradeRepository, required this.categoryId});
+  const TradesPage({super.key, required this.categoryId});
 
   @override
   State<TradesPage> createState() => _TradesPageState();
@@ -18,11 +17,10 @@ class TradesPage extends StatefulWidget {
 class _TradesPageState extends State<TradesPage> {
   late final TradePageController _controller;
 
-
   @override
   void initState() {
     super.initState();
-    _controller = TradePageController(tradeRepository: widget.tradeRepository, widget.categoryId)
+    _controller = TradePageController(widget.categoryId)
       ..onStateChanged = _handleStateChanged
       ..onError = _handleError
       ..loadTrades();
@@ -107,6 +105,8 @@ class _TradesPageState extends State<TradesPage> {
         return TradeCard(
           tradeCardModel: _controller.trades[index],
           onDelete: () => _handleDeleteTrade(index),
+          tradeId: _controller.trades[index].id,
+          tradePageController: _controller,
         );
       },
     );
@@ -128,6 +128,8 @@ class _TradesPageState extends State<TradesPage> {
           return TradeCard(
             tradeCardModel: _controller.trades[index],
             onDelete: () => _handleDeleteTrade(index),
+            tradeId: _controller.trades[index].id,
+            tradePageController: _controller,
           );
         },
       ),

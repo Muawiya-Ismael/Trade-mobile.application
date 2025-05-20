@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:trade_app/pages/trades_page.dart';
 
-import '../services/firebase_service.dart';
+import '../services/firebase_trade_service.dart';
 
 class CategoryCard extends StatelessWidget {
   final String title;
@@ -28,7 +28,7 @@ class CategoryCard extends StatelessWidget {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => TradesPage(tradeRepository: FirebaseTradeService(), categoryId: href),
+              builder: (context) => TradesPage( categoryId: href),
             ),
           );
         },

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:trade_app/widgets/confirmation_messages/error_consfirmation_massage.dart';
 import 'package:trade_app/widgets/confirmation_messages/successful_confirmation_massage.dart';
 import 'package:trade_app/widgets/trade_participation_suggestion_dialog/participation_suggestion_dialog.dart';
+import '../../controllers/trades_page_controller.dart';
 import '../../models/item_model.dart';
+import '../../repositories/trade_participation_repository.dart';
 import 'icon_toggle_button.dart';
 
 class ParticipationSuggestionToggleButton extends StatefulWidget {
@@ -10,6 +13,8 @@ class ParticipationSuggestionToggleButton extends StatefulWidget {
   final String tooltip;
   final List<TradeItemModel> items;
   final bool isSuggestionMode;
+  final String tradeId;
+  final TradePageController tradePageController;
 
   const ParticipationSuggestionToggleButton({
     super.key,
@@ -18,6 +23,8 @@ class ParticipationSuggestionToggleButton extends StatefulWidget {
     required this.tooltip,
     required this.items,
     this.isSuggestionMode = false,
+    required this.tradeId,
+    required this.tradePageController,
   });
 
   @override
@@ -26,6 +33,25 @@ class ParticipationSuggestionToggleButton extends StatefulWidget {
 
 class _ParticipationSuggestionToggleButtonState extends State<ParticipationSuggestionToggleButton> {
   bool _isActive = false;
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkParticipationStatus();
+  }
+
+  Future<void> _checkParticipationStatus() async {
+    setState(() => _isLoading = true);
+    try {
+      final isParticipated = widget.tradePageController.isParticipated(widget.tradeId,);
+      setState(() => _isActive = isParticipated);
+    } catch (e) {
+      debugPrint('Error checking participation: $e');
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
 
   Future<void> _handleButtonPress() async {
     if (_isActive) {
@@ -40,7 +66,18 @@ class _ParticipationSuggestionToggleButtonState extends State<ParticipationSugge
               child: const Text('No'),
             ),
             TextButton(
-              onPressed: () => Navigator.pop(context, true),
+              onPressed: () async {
+                try {
+                  final success = await widget.tradePageController.withdrawFromTrade(
+                    widget.tradeId,
+                  );
+                  Navigator.pop(context, success);
+                  SuccessfulConfirmationMassage.show(context, "Participation cancelled successfully!");
+                } catch (e) {
+                  Navigator.pop(context, false);
+                  ErrorConfirmationMassage.show(context, "Error cancelling participation: $e");
+                }
+              },
               child: const Text('Yes'),
             ),
           ],
@@ -59,6 +96,8 @@ class _ParticipationSuggestionToggleButtonState extends State<ParticipationSugge
         items: widget.items,
         isSuggestionMode: widget.isSuggestionMode,
         submitButtonText: widget.isSuggestionMode ? "Suggest Item" : "Participate",
+        tradeId:widget.tradeId,
+        tradeParticipationRepository: widget.tradePageController,
       ),
     ) ?? false;
 

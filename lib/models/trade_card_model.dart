@@ -56,6 +56,7 @@ class TradeCardModel {
         status: TradeStatus.success,
         tradeItems: TradeItemsModel(
           mainItem: TradeItemModel(
+            uid: '1',
             name: 'Main Item 1',
             description: 'Description of Main Item 1',
             images: [
@@ -68,6 +69,7 @@ class TradeCardModel {
           ),
           optionItems: [
             TradeItemModel(
+              uid: '1',
               name: 'Option Item 2',
               description: 'Description of Option Item 2',
               images: [
@@ -77,6 +79,7 @@ class TradeCardModel {
               ],
             ),
             TradeItemModel(
+              uid: '1',
               name: 'Option Item 3',
               description: 'Description of Option Item 3',
               images: [
@@ -87,6 +90,7 @@ class TradeCardModel {
           ],
           participatedItems: [
             TradeItemModel(
+              uid: '1',
               name: 'Participated Item 1',
               description: 'Description of Participated Item 1',
               images: [
@@ -96,6 +100,7 @@ class TradeCardModel {
               ],
             ),
             TradeItemModel(
+              uid: '1',
               name: 'Participated Item 2',
               description: 'Description of Participated Item 2',
               images: [
@@ -117,6 +122,7 @@ class TradeCardModel {
         status: TradeStatus.pending,
         tradeItems: TradeItemsModel(
           mainItem: TradeItemModel(
+            uid: '2',
             name: 'Main Item 4',
             description: 'Description of Main Item 4',
             images: [
@@ -127,6 +133,7 @@ class TradeCardModel {
           ),
           optionItems: [
             TradeItemModel(
+              uid: '2',
               name: 'Option Item 3',
               description: 'Description of Option Item 3',
               images: [
@@ -135,11 +142,12 @@ class TradeCardModel {
               ],
             ),
             TradeItemModel(
+              uid: '2',
               name: 'Option Item 1',
               description: 'Description of Option Item 1',
               images: ['assets/images/item_images/book1.jpg'],
             ),
-          ],
+          ], participatedItems: [],
         ),
       ),
       TradeCardModel(
@@ -152,22 +160,25 @@ class TradeCardModel {
         status: TradeStatus.cancelled,
         tradeItems: TradeItemsModel(
           mainItem: TradeItemModel(
+            uid: '3',
             name: 'Main Item 5',
             description: 'Description of Main Item 5',
             images: ['assets/images/item_images/book5.jpg'],
           ),
           optionItems: [
             TradeItemModel(
+              uid: '3',
               name: 'Option Item 6',
               description: 'Description of Option Item 6',
               images: ['assets/images/item_images/book6.jpg'],
             ),
             TradeItemModel(
+              uid: '3',
               name: 'Option Item 1',
               description: 'Description of Option Item 1',
               images: ['assets/images/item_images/book1.jpg'],
             ),
-          ],
+          ], participatedItems: [],
         ),
       ),
       TradeCardModel(
@@ -180,12 +191,14 @@ class TradeCardModel {
         status: TradeStatus.success,
         tradeItems: TradeItemsModel(
           mainItem: TradeItemModel(
+            uid: '4',
             name: 'Main Item 5',
             description: 'Description of Main Item 5',
             images: ['assets/images/item_images/book5.jpg'],
           ),
           optionItems: [
             TradeItemModel(
+              uid: '4',
               name: 'Option Item 6',
               description: 'Description of Option Item 6',
               images: [
@@ -194,7 +207,7 @@ class TradeCardModel {
                 'assets/images/item_images/book3.jpg',
               ],
             ),
-          ],
+          ], participatedItems: [],
         ),
       ),
     ];

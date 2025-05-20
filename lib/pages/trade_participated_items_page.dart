@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:trade_app/pages/trade_item_details_page.dart';
+import 'package:trade_app/widgets/confirmation_messages/error_consfirmation_massage.dart';
+import 'package:trade_app/widgets/confirmation_messages/successful_confirmation_massage.dart';
+import '../controllers/trades_page_controller.dart';
 import '../models/item_model.dart';
 import '../widgets/dialog/confirmation_dialog.dart';
 import '../widgets/trade_card/trade_item_list.dart';
 
 class TradeParticipatedItemsPage extends StatelessWidget {
   final List<TradeItemModel> items;
-
-  const TradeParticipatedItemsPage({super.key, required this.items});
+  final String tradeId;
+  final TradePageController tradePageController;
+  const TradeParticipatedItemsPage({super.key, required this.items, required this.tradeId, required this.tradePageController});
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       appBar: AppBar(
         title: const Text("Participated Items"),
@@ -76,21 +81,23 @@ class TradeParticipatedItemsPage extends StatelessWidget {
                                 onPressed: () async {
                                   final confirmed = await showDialog<bool>(
                                     context: context,
-                                    builder: (BuildContext context) {
-                                      return ConfirmationDialog(
-                                        title: "Confirm Trade Item?",
-                                        content: "Are you sure you want to choose this item to trade with?",
-                                        actionButtonName: "Yes, Choose",
-                                        cancelButtonName: "No, Cancel",
-                                        onConfirmed: () => Navigator.pop(context, true),
-                                      );
-                                    },
+                                    builder: (BuildContext context) => ConfirmationDialog(
+                                      title: "Confirm Trade Item?",
+                                      content: "Are you sure you want to choose this item to trade with?",
+                                      actionButtonName: "Yes, Choose",
+                                      cancelButtonName: "No, Cancel",
+                                      onConfirmed: () => Navigator.pop(context, true),
+                                    ),
                                   );
 
                                   if (confirmed == true) {
-                                    print("User confirmed and chose this item.");
-                                  } else {
-                                    print("User cancelled choosing this item.");
+                                    try {
+                                      await tradePageController.completeTrade(tradeId,);
+                                      Navigator.of(context).pop();
+                                      SuccessfulConfirmationMassage.show(context, "You have successfully completed the trade with ${item.name}.",);
+                                    } catch (e) {
+                                      ErrorConfirmationMassage.show(context, "Failed to complete trade: $e",);
+                                    }
                                   }
                                 },
                                 child: const Text("Chose this item to trade with")),

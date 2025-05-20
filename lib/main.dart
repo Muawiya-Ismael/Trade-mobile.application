@@ -6,6 +6,7 @@ import 'package:trade_app/pages/profile_management_page.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:trade_app/pages/trade_participated_items_page.dart';
 import 'controllers/auth.dart';
+import 'controllers/trades_page_controller.dart';
 import 'firebase_options.dart';
 import 'util.dart';
 import 'theme.dart';
@@ -52,7 +53,6 @@ class _MyAppState extends State<MyApp> {
         '/books':(context)=>Books(),
         '/change_password': (context)=>ChangePasswordPage(),
         '/forgot-password': (context)=>ForgotPasswordPage(),
-        '/TradeParticipatedItemsPage':(context)=>TradeParticipatedItemsPage(items: [],),
       },
 
     );

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:trade_app/services/firebase_trade_participation_service.dart';
+import '../controllers/trades_page_controller.dart';
 import '../models/trade_card_model.dart';
 import '../widgets/trade_card/trade_card.dart';
 import '../widgets/Buttons/seagment_control.dart';
@@ -10,6 +12,7 @@ class MyTrades extends StatefulWidget {
 }
 
 class _MyTradesState extends State<MyTrades> {
+  final TradePageController _tradePageController = TradePageController("");
   int _selectedSegment = 0;
   List<TradeCardModel> allTrades = [];
 
@@ -95,7 +98,7 @@ class _MyTradesState extends State<MyTrades> {
                         ),
                         itemCount: filteredTrades.length,
                         itemBuilder: (context, index) {
-                          return TradeCard(tradeCardModel: filteredTrades[index]);
+                          return TradeCard(tradeCardModel: filteredTrades[index], tradeId: '', tradePageController: _tradePageController,);
                         },
                       );
                     }
@@ -108,7 +111,7 @@ class _MyTradesState extends State<MyTrades> {
                       ),
                       itemCount: filteredTrades.length,
                       itemBuilder: (context, index) {
-                        return TradeCard(tradeCardModel: filteredTrades[index]);
+                        return TradeCard(tradeCardModel: filteredTrades[index], tradeId: '', tradePageController: _tradePageController,);
                       },
                     );
                   },

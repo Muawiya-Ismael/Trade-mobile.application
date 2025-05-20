@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:trade_app/widgets/confirmation_messages/error_consfirmation_massage.dart';
+import 'package:trade_app/widgets/confirmation_messages/successful_confirmation_massage.dart';
 import '../../controllers/participation_suggestion_dialog_controller.dart';
+import '../../controllers/trades_page_controller.dart';
 import '../../models/item_model.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../repositories/trade_participation_repository.dart';
 import 'image_picker_section.dart';
 import 'item_selector.dart';
 
@@ -9,12 +13,16 @@ class ParticipationSuggestionDialog extends StatefulWidget {
   final List<TradeItemModel> items;
   final bool isSuggestionMode;
   final String submitButtonText;
+  final String tradeId;
+  final TradePageController tradeParticipationRepository;
 
   const ParticipationSuggestionDialog({
     super.key,
     required this.items,
     this.isSuggestionMode = false,
     this.submitButtonText = "Submit Participation",
+    required this.tradeParticipationRepository,
+    required this.tradeId,
   });
 
   @override
@@ -41,11 +49,28 @@ class _ParticipationSuggestionDialogState extends State<ParticipationSuggestionD
     super.dispose();
   }
 
-  void _submit() {
+  void _submit() async{
     if (_controller.validate()) {
-      Navigator.pop(context, true);
+      try {
+        final newItem = _controller.createItem();
+        final success = await widget.tradeParticipationRepository.participateInTrade(newItem, widget.tradeId);
+        if (success) {
+          Navigator.pop(context, true);
+          SuccessfulConfirmationMassage.show(
+            context,
+            widget.isSuggestionMode
+                ? "Trade suggestion submitted successfully"
+                : "Participation submitted successfully",
+          );
+        }
+      } catch (e) {
+        ErrorConfirmationMassage.show(
+          context,
+          "Failed to submit participation: ${e.toString()}",
+        );
+      }
     } else {
-      setState(() {}); // Trigger rebuild to show errors
+      setState(() {});
     }
   }
 

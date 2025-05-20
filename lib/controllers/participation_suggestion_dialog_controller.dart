@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:trade_app/controllers/profile_data_controller.dart';
 import '../models/item_model.dart';
 
 class ParticipationSuggestionController {
@@ -8,6 +9,7 @@ class ParticipationSuggestionController {
   final bool isSuggestionMode;
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController itemTitleController = TextEditingController();
+  final profileDataController = ProfileDataController();
 
   TradeItemModel? selectedItem;
   final List<File> selectedImages = [];
@@ -77,4 +79,18 @@ class ParticipationSuggestionController {
 
     return isValid;
   }
+
+  TradeItemModel createItem() {
+    if (!validate()) {
+      throw Exception("Cannot create item - form is not valid");
+    }
+
+    return TradeItemModel(
+      uid:profileDataController.currentUserId,
+      name: isSuggestionMode ? itemTitleController.text : selectedItem!.name,
+      description: descriptionController.text,
+      images: selectedImages.map((file) => file.path).toList(),
+    );
+  }
+
 }

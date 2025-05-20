@@ -58,15 +58,6 @@ class CreateTradeController {
         false;
   }
 
-  // bool submit() {
-  //   if (formKey.currentState!.validate() &&
-  //       yourItemController.validate() &&
-  //       preferredItemsControllers.every((c) => c.validate())) {
-  //     return true;
-  //   }
-  //   return false;
-  // }
-
   Future<bool> submit() async {
     if (formKey.currentState!.validate() &&
         yourItemController.validate() &&
@@ -85,6 +76,7 @@ class CreateTradeController {
 
   TradeCardModel createTradeCard() {
     final yourItem = TradeItemModel(
+      uid: profileDataController.currentUserId,
       name:yourItemController.itemTitleController.text.trim(),
       description: yourItemController.descriptionController.text.trim(),
       images: yourItemController.selectedImages.map((file) => file.path).toList(),
@@ -92,6 +84,7 @@ class CreateTradeController {
 
     final preferredItems = preferredItemsControllers.map((controller) {
       return TradeItemModel(
+        uid: profileDataController.currentUserId,
         name:  controller.itemTitleController.text.trim(),
         description: controller.descriptionController.text.trim(),
         images: controller.selectedImages.map((file) => file.path).toList(),
@@ -110,6 +103,7 @@ class CreateTradeController {
       tradeItems: TradeItemsModel(
         mainItem: yourItem,
         optionItems: preferredItems,
+        participatedItems: [],
       ),
     );
   }
