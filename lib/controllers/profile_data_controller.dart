@@ -10,10 +10,11 @@ class ProfileDataController {
   final CollectionReference _usersCollection = FirebaseFirestore.instance.collection('users');
 
 
-  String? get currentUserId => _auth.currentUser?.uid;
+  String get currentUserId => _auth.currentUser!.uid;
 
+  String get currentUserName => _auth.currentUser!.displayName ?? _auth.currentUser!.email!;
 
-  String? get currentUserEmail => _auth.currentUser?.email;
+  String get currentUserEmail => _auth.currentUser!.email!;
 
   Future<void> initializeUserProfile(String uid, String email) async {
     try {

@@ -20,7 +20,10 @@ class CardMenuButton extends StatelessWidget {
           showDialog(
             context: context,
             builder: (context) => ConfirmationDialog(
-              onConfirmed: onDelete,
+              onConfirmed: () async{
+                onDelete();
+                Navigator.of(context).pop();
+              },
               actionButtonName: 'Delete',
               title: 'Confirm Deletion',
               content: 'Are you sure you want to delete this trade?',

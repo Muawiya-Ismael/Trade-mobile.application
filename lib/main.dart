@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:trade_app/pages/books.dart';
 import 'package:trade_app/pages/change_password_page.dart';
-import 'package:trade_app/pages/create_trade_page.dart';
+import 'package:trade_app/pages/forgot_password_page.dart';
 import 'package:trade_app/pages/profile_management_page.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:trade_app/pages/trade_participated_items_page.dart';
-import 'package:trade_app/pages/trades_page.dart';
 import 'controllers/auth.dart';
 import 'firebase_options.dart';
 import 'util.dart';
@@ -53,8 +52,6 @@ class _MyAppState extends State<MyApp> {
         '/books':(context)=>Books(),
         '/change_password': (context)=>ChangePasswordPage(),
         '/forgot-password': (context)=>ForgotPasswordPage(),
-        '/tradesPage':(context)=>TradesPage(),
-        '/createTradePage':(context)=>CreateTradePage(),
         '/TradeParticipatedItemsPage':(context)=>TradeParticipatedItemsPage(items: [],),
       },
 

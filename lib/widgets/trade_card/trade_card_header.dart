@@ -56,12 +56,7 @@ class CardHeader extends StatelessWidget {
                 if (showDate) DateText(date: date),
                 if (showMenu)
                   CardMenuButton(
-                    onDelete: onDelete ?? () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Trade deleted')),
-                      );
-                      Navigator.of(context).pop();
-                    },
+                    onDelete: onDelete!,
                   ),
               ],
             ),

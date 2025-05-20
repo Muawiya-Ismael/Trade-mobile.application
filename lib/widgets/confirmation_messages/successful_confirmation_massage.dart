@@ -3,13 +3,12 @@ import 'package:flutter/material.dart';
 
 class SuccessfulConfirmationMassage {
   static void show(BuildContext context, String message) {
-    final theme = Theme.of(context);
 
     Flushbar(
       message: message,
-      messageColor: theme.colorScheme.onPrimary,
+      messageColor: Colors.white,
       duration: const Duration(seconds: 2),
-      backgroundColor: theme.colorScheme.primary,
+      backgroundColor: Colors.green,
       flushbarPosition: FlushbarPosition.TOP,
     ).show(context);
   }

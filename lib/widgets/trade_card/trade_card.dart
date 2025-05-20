@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:trade_app/models/trade_card_model.dart';
 import 'package:trade_app/widgets/trade_card/trade_items_row.dart';
+import '../../controllers/profile_data_controller.dart';
 import '../../pages/trade_item_details_page.dart';
 import 'action_buttons_row.dart';
 import 'trade_card_header.dart';
@@ -9,11 +10,12 @@ import 'description_box.dart';
 
 class TradeCard extends StatelessWidget {
   final TradeCardModel tradeCardModel;
-  const TradeCard({super.key,required this.tradeCardModel});
+  final VoidCallback? onDelete;
+  const TradeCard({super.key,required this.tradeCardModel ,this.onDelete});
 
   @override
   Widget build(BuildContext context) {
-
+    final ProfileDataController profileDataController = ProfileDataController();
     return Card(
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -21,10 +23,12 @@ class TradeCard extends StatelessWidget {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            CardHeader(showMenu: tradeCardModel.isCreatedByCurrentUser,name: tradeCardModel.name, date: tradeCardModel.date,profileImage: tradeCardModel.profileImage,),
+            CardHeader(showMenu: tradeCardModel.uid == profileDataController.currentUserId,name: tradeCardModel.name, date: tradeCardModel.date,profileImage: tradeCardModel.profileImage,
+              onDelete: onDelete!,
+              ),
             const SizedBox(height: 16),
             TradeItemsRow(
-              isCreatedByCurrentUser: tradeCardModel.isCreatedByCurrentUser,
+              isCreatedByCurrentUser: tradeCardModel.uid == profileDataController.currentUserId,
               mainItem: tradeCardModel.tradeItems.mainItem,
               optionItems:tradeCardModel.tradeItems.optionItems,
               participatedItems: tradeCardModel.tradeItems.participatedItems,
@@ -43,8 +47,8 @@ class TradeCard extends StatelessWidget {
                   );
                 },
             ),
-            if (!tradeCardModel.isCreatedByCurrentUser) const SizedBox(height: 16),
-            if (!tradeCardModel.isCreatedByCurrentUser) ActionButtonsRow(items: tradeCardModel.tradeItems.optionItems,),
+            if (!(tradeCardModel.uid == profileDataController.currentUserId)) const SizedBox(height: 16),
+            if (!(tradeCardModel.uid == profileDataController.currentUserId)) ActionButtonsRow(items: tradeCardModel.tradeItems.optionItems,),
           ],
         ),
       ),
