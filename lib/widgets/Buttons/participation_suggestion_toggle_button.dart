@@ -33,7 +33,7 @@ class ParticipationSuggestionToggleButton extends StatefulWidget {
 
 class _ParticipationSuggestionToggleButtonState extends State<ParticipationSuggestionToggleButton> {
   bool _isActive = false;
-  bool _isLoading = false;
+  bool _isCheckingParticipation = false;
 
   @override
   void initState() {
@@ -42,14 +42,16 @@ class _ParticipationSuggestionToggleButtonState extends State<ParticipationSugge
   }
 
   Future<void> _checkParticipationStatus() async {
-    setState(() => _isLoading = true);
+    if (_isCheckingParticipation) return;
+
+    setState(() => _isCheckingParticipation = true);
     try {
-      final isParticipated = widget.tradePageController.isParticipated(widget.tradeId,);
+      final isParticipated = await widget.tradePageController.checkTradeParticipation(widget.tradeId);
       setState(() => _isActive = isParticipated);
     } catch (e) {
       debugPrint('Error checking participation: $e');
     } finally {
-      setState(() => _isLoading = false);
+      setState(() => _isCheckingParticipation = false);
     }
   }
 

@@ -96,6 +96,15 @@ class TradePageController {
     }
   }
 
+  Future<void> checkParticipationStatus(String tradeId) async {
+    try {
+      _participationStatus[tradeId] = await _participationRepository.isParticipated(tradeId);
+      _notifyStateChanged();
+    } catch (e) {
+      onError?.call('Error checking participation status: $e');
+    }
+  }
+
   Future<bool> participateInTrade(TradeItemModel item, String tradeId) async {
     try {
       _setParticipatingLoading(true);
@@ -131,7 +140,24 @@ class TradePageController {
   }
 
   bool isParticipated(String tradeId) {
-    return _participationStatus[tradeId] ?? false;
+    //return _participationStatus[tradeId] ?? false;
+    return _tradeParticipationStatus[tradeId] ?? false;
+
   }
+
+  final Map<String, bool> _tradeParticipationStatus = {};
+
+  Future<bool> checkTradeParticipation(String tradeId) async {
+    try {
+      final isParticipated = await _participationRepository.isParticipated(tradeId);
+      _tradeParticipationStatus[tradeId] = isParticipated;
+      _notifyStateChanged();
+      return isParticipated;
+    } catch (e) {
+      onError?.call('Error checking participation for trade $tradeId: $e');
+      return false;
+    }
+  }
+
 
 }

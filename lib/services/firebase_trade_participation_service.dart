@@ -91,13 +91,12 @@ class FirebaseTradeParticipationService implements TradeParticipationRepository 
           .get();
 
       if (!userParticipationDoc.exists) {
-        throw Exception('User document not found');
+        return false;
       }
 
       final participatedTrades = List<String>.from(
           userParticipationDoc.data()?['participatedTrades'] ?? []
       );
-
       return participatedTrades.contains(tradeId);
     } catch (e) {
       throw Exception('Failed to check participation status: $e');
