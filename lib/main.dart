@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:trade_app/pages/books.dart';
 import 'package:trade_app/pages/change_password_page.dart';
+import 'package:trade_app/pages/favorite_trades.dart';
 import 'package:trade_app/pages/forgot_password_page.dart';
 import 'package:trade_app/pages/profile_management_page.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -51,6 +52,7 @@ class _MyAppState extends State<MyApp> {
         '/login':(context)=>LoginPage(),
         '/antiques':(context)=>ProfileManagementPage(),
         '/books':(context)=>Books(),
+        '/f':(context)=>FavoriteTradesPage(),
         '/change_password': (context)=>ChangePasswordPage(),
         '/forgot-password': (context)=>ForgotPasswordPage(),
       },
@@ -80,7 +82,7 @@ class _MyHomePageState extends State<MyHomePage> {
   final List<Widget> _pages = [
     Home(),
     MyTrades(),
-    Center(child: Text('Favorites')),
+    FavoriteTradesPage(),
     ProfileManagementPage(),
   ];
 

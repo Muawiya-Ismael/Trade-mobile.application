@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:trade_app/widgets/confirmation_messages/error_consfirmation_massage.dart';
 import '../../controllers/trades_page_controller.dart';
 import '../../models/item_model.dart';
 import '../Buttons/icon_toggle_button.dart';
@@ -10,14 +9,20 @@ class ActionButtonsRow extends StatefulWidget {
   final List<TradeItemModel> items;
   final String tradeId;
   final TradePageController tradePageController;
-  const ActionButtonsRow({super.key, required this.items, required this.tradePageController, required this.tradeId});
+  const ActionButtonsRow({
+    super.key,
+    required this.items,
+    required this.tradePageController,
+    required this.tradeId
+  });
 
   @override
   State<ActionButtonsRow> createState() => _ActionButtonsRowState();
 }
 
 class _ActionButtonsRowState extends State<ActionButtonsRow> {
-  bool inFavorites = false;
+  bool _inFavorites = false;
+  bool _isLoading = true;
 
   @override
   void initState() {
@@ -26,49 +31,80 @@ class _ActionButtonsRowState extends State<ActionButtonsRow> {
   }
 
   Future<void> _loadFavoriteStatus() async {
-    final isFavorite = await widget.tradePageController.checkTradeFavorite(widget.tradeId);
-    setState(() {
-      inFavorites = isFavorite;
-    });
+    try {
+      final isFavorite = await widget.tradePageController.checkTradeFavorite(widget.tradeId);
+      if (mounted) {
+        setState(() {
+          _inFavorites = isFavorite;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _inFavorites = false;
+          _isLoading = false;
+        });
+      }
+      debugPrint("Error loading favorite status: $e");
+    }
   }
 
-  Future<void> _toggleFavorite() async {
+  Future<void> _toggleFavoriteStatus() async {
+    setState(() {
+      _isLoading = true;
+    });
+
     try {
-      if (inFavorites) {
-        await widget.tradePageController.removeFromFavorites(widget.tradeId);
+      bool success;
+      if (_inFavorites) {
+        success = await widget.tradePageController.removeFromFavorites(widget.tradeId);
       } else {
-        await widget.tradePageController.addToFavorites(widget.tradeId);
+        success = await widget.tradePageController.addToFavorites(widget.tradeId);
       }
 
-      setState(() {
-        inFavorites = !inFavorites;
-      });
+      if (success && mounted) {
+        setState(() {
+          _inFavorites = !_inFavorites;
+          _isLoading = false;
+        });
 
-      SuccessfulConfirmationMassage.show(
-          context,
-          inFavorites ? "Added to favorites" : "Removed from favorites"
-      );
-
+        SuccessfulConfirmationMassage.show(
+            context,
+            _inFavorites ? "Added to favorites" : "Removed from favorites"
+        );
+      }
     } catch (e) {
-      ErrorConfirmationMassage.show(
-          context,
-          inFavorites ? "Failed to remove from favorites: $e" : "Failed to add to favorites: $e"
-      );
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Error updating favorite status: $e"))
+        );
+      }
     }
   }
 
   @override
-  Widget build(BuildContext context)  {
-
+  Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final bool isNarrowScreen = constraints.maxWidth < 200;
-        final favoriteButton =  IconToggleButton(
-          iconOff:inFavorites ? Icons.star:  Icons.star_border,
-          iconOn:inFavorites ? Icons.star:  Icons.star_border,
-          initialState: inFavorites,
-          tooltip:inFavorites ? "Remove from favorites" : "Add to favorites",
-          onPressed: _toggleFavorite,
+
+        final favoriteButton = _isLoading
+            ? const SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(strokeWidth: 2)
+        )
+            : IconToggleButton(
+          iconOff: _inFavorites ? Icons.star : Icons.star_border,
+          iconOn: _inFavorites ? Icons.star : Icons.star_border,
+          initialState: _inFavorites,
+          tooltip: _inFavorites ? "Remove from favorites" : "Add to favorites",
+          onPressed: _toggleFavoriteStatus,
         );
 
         final suggestionButton = ParticipationSuggestionToggleButton(
@@ -80,7 +116,6 @@ class _ActionButtonsRowState extends State<ActionButtonsRow> {
           tradeId: widget.tradeId,
           tradePageController: widget.tradePageController,
         );
-
 
         final participateButton = ParticipationSuggestionToggleButton(
           iconOn: Icons.check_circle,
