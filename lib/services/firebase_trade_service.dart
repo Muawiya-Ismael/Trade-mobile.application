@@ -3,9 +3,7 @@ import 'package:trade_app/repositories/trade_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class FirebaseTradeService implements TradeRepository {
-  final FirebaseFirestore _firestore;
-
-  FirebaseTradeService({FirebaseFirestore? firestore}) : _firestore = firestore ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   @override
   Future<String> createTrade(TradeCardModel trade) async {
@@ -86,7 +84,6 @@ class FirebaseTradeService implements TradeRepository {
     }
   }
 
-
   @override
   Future<bool> finishTrade(String tradeId) {
     try {
@@ -96,4 +93,26 @@ class FirebaseTradeService implements TradeRepository {
       throw Exception('Failed to finish trade: $e');
     }
   }
+
+  @override
+  Future<List<TradeCardModel>> getTradesByStatus(TradeStatus status) async{
+    try {
+      final querySnapshot = await _firestore
+          .collection('trades')
+          .where('status', isEqualTo: 'pending')
+          .orderBy('date', descending: true)
+          .get();
+
+      return querySnapshot.docs.map((doc) {
+        return TradeCardModel.fromJson({
+          ...doc.data(),
+          'id': doc.id,
+        });
+      }).toList();
+    } catch (e) {
+      throw Exception('Failed to fetch this $status trades: $e');
+    }
+  }
+
+  
 }

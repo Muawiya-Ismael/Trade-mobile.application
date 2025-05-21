@@ -55,8 +55,27 @@ class _ParticipationSuggestionToggleButtonState extends State<ParticipationSugge
     }
   }
 
+  Future<void> _performWithdrawal() async {
+    try {
+      setState(() => _isCheckingParticipation = true);
+      await widget.tradePageController.withdrawFromTrade(widget.tradeId);
+      setState(() => _isActive = false);
+      if (mounted) {
+        SuccessfulConfirmationMassage.show(context, "Participation cancelled successfully!");
+      }
+    } catch (e) {
+      if (mounted) {
+        ErrorConfirmationMassage.show(context, "Error cancelling participation: $e");
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isCheckingParticipation = false);
+      }
+    }
+  }
+
   Future<void> _handleButtonPress() async {
-    if (_isActive) {
+    if (_isActive && !widget.isSuggestionMode) {
       final shouldCancel = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
@@ -69,16 +88,18 @@ class _ParticipationSuggestionToggleButtonState extends State<ParticipationSugge
             ),
             TextButton(
               onPressed: () async {
-                try {
-                  final success = await widget.tradePageController.withdrawFromTrade(
-                    widget.tradeId,
-                  );
-                  Navigator.pop(context, success);
-                  SuccessfulConfirmationMassage.show(context, "Participation cancelled successfully!");
-                } catch (e) {
-                  Navigator.pop(context, false);
-                  ErrorConfirmationMassage.show(context, "Error cancelling participation: $e");
-                }
+                Navigator.of(context).pop(true);
+                await _performWithdrawal();
+                // try {
+                //   Navigator.pop(context, true);
+                //   await widget.tradePageController.withdrawFromTrade(
+                //     widget.tradeId,
+                //   );
+                //   SuccessfulConfirmationMassage.show(context, "Participation cancelled successfully!");
+                // } catch (e) {
+                //   Navigator.pop(context, false);
+                //   ErrorConfirmationMassage.show(context, "Error cancelling participation: $e");
+                // }
               },
               child: const Text('Yes'),
             ),
@@ -99,7 +120,7 @@ class _ParticipationSuggestionToggleButtonState extends State<ParticipationSugge
         isSuggestionMode: widget.isSuggestionMode,
         submitButtonText: widget.isSuggestionMode ? "Suggest Item" : "Participate",
         tradeId:widget.tradeId,
-        tradeParticipationRepository: widget.tradePageController,
+        tradePageController: widget.tradePageController,
       ),
     ) ?? false;
 
@@ -112,12 +133,12 @@ class _ParticipationSuggestionToggleButtonState extends State<ParticipationSugge
   @override
   Widget build(BuildContext context) {
 
-    return IconToggleButton(
-      iconOff: _isActive ? widget.iconOn : widget.iconOff,
-      iconOn: _isActive ? widget.iconOn : widget.iconOff,
-      initialState: _isActive,
-      onPressed: _handleButtonPress,
-      tooltip: widget.tooltip,
-    );
+      return IconToggleButton(
+        iconOff: _isActive ? widget.iconOn : widget.iconOff,
+        iconOn: _isActive ? widget.iconOn : widget.iconOff,
+        initialState: _isActive,
+        onPressed: _handleButtonPress,
+        tooltip: widget.tooltip,
+      );
   }
 }

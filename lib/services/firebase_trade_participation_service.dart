@@ -3,11 +3,10 @@ import 'package:trade_app/models/item_model.dart';import 'package:trade_app/repo
 import '../controllers/profile_data_controller.dart';
 
 class FirebaseTradeParticipationService implements TradeParticipationRepository {
-  final FirebaseFirestore _firestore;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
   final profileDataController = ProfileDataController();
 
-  FirebaseTradeParticipationService({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
 
   @override
   Future<bool> participateInTrade(TradeItemModel item, String tradeId) async {
@@ -26,8 +25,11 @@ class FirebaseTradeParticipationService implements TradeParticipationRepository 
 
       batch.update(tradeDocRef, {
         'tradeItems.participatedItems': FieldValue.arrayUnion([itemData]),
-        'updatedAt': FieldValue.serverTimestamp(),
       });
+
+      // batch.update(tradeDocRef, {
+      //   'tradeItems.participatedItems.$userId':itemData,
+      // });
 
       final userParticipationDocRef = _firestore
           .collection('userParticipations')
@@ -58,11 +60,6 @@ class FirebaseTradeParticipationService implements TradeParticipationRepository 
       }
 
       final batch = _firestore.batch();
-
-      batch.update(tradeDocRef, {
-        'tradeItems.participatedItems.uid': FieldValue.arrayRemove([userId]),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
 
       final userParticipationDocRef = _firestore
           .collection('userParticipations')
@@ -103,59 +100,4 @@ class FirebaseTradeParticipationService implements TradeParticipationRepository 
     }
   }
 
-  /*@override
-  Future<void> withdrawParticipation({
-    required String userId,
-    required String tradeId,
-  }) async {
-    final userParticipationDoc = _firestore.collection('participations').doc(userId);
-    final tradeDoc = _firestore.collection('trades').doc(tradeId);
-
-    await _firestore.runTransaction((transaction) async {
-      // Update user's participation document
-      transaction.update(
-        userParticipationDoc,
-        {
-          'currentTrade': FieldValue.delete(),
-          'lastUpdated': FieldValue.serverTimestamp(),
-        },
-      );
-
-      // Update trade document
-      transaction.update(
-        tradeDoc,
-        {
-          'currentParticipantId': FieldValue.delete(),
-        },
-      );
-    });
-  }
-
-  @override
-  Future<List<String>> getUserParticipations(String userId) async {
-    final doc = await _firestore.collection('participations').doc(userId).get();
-    final data = doc.data();
-    if (data == null || !data.containsKey('trades')) {
-      return [];
-    }
-    return List<String>.from(data['trades'] as List);
-  }
-
-  @override
-  Stream<String?> watchCurrentParticipation(String userId) {
-    return _firestore
-        .collection('participations')
-        .doc(userId)
-        .snapshots()
-        .map((doc) => doc.data()?['currentTrade'] as String?);
-  }
-
-  @override
-  Future<bool> isUserParticipating({
-    required String userId,
-    required String tradeId,
-  }) async {
-    final doc = await _firestore.collection('participations').doc(userId).get();
-    return doc.data()?['currentTrade'] == tradeId;
-  }*/
 }

@@ -6,12 +6,17 @@ import '../Buttons/icon_toggle_button.dart';
 import '../Buttons/participation_suggestion_toggle_button.dart';
 import '../confirmation_messages/successful_confirmation_massage.dart';
 
-class ActionButtonsRow extends StatelessWidget {
+class ActionButtonsRow extends StatefulWidget {
   final List<TradeItemModel> items;
   final String tradeId;
   final TradePageController tradePageController;
   const ActionButtonsRow({super.key, required this.items, required this.tradePageController, required this.tradeId});
 
+  @override
+  State<ActionButtonsRow> createState() => _ActionButtonsRowState();
+}
+
+class _ActionButtonsRowState extends State<ActionButtonsRow> {
   @override
   Widget build(BuildContext context) {
     bool inFavorites = false;
@@ -24,9 +29,26 @@ class ActionButtonsRow extends StatelessWidget {
           iconOn: Icons.star,
           initialState: inFavorites,
           tooltip: "Add to favorites",
-          onPressed: (){
-            SuccessfulConfirmationMassage.show(context, inFavorites? "Removed from favorites" : "Added to favorites");
-            inFavorites = !inFavorites;
+          onPressed: () async {
+            // SuccessfulConfirmationMassage.show(context, inFavorites? "Removed from favorites" : "Added to favorites");
+            // inFavorites = !inFavorites;
+
+            inFavorites = await widget.tradePageController.checkTradeFavorite(widget.tradeId);
+            try {
+              if (inFavorites) {
+                await widget.tradePageController.removeFromFavorites(widget.tradeId);
+              } else {
+                await widget.tradePageController.addToFavorites(widget.tradeId);
+              }
+              // Update the local state after successful operation
+              inFavorites = !inFavorites;
+              SuccessfulConfirmationMassage.show(
+                  context,
+                  inFavorites ? "Added to favorites" : "Removed from favorites"
+              );
+            } catch (e) {
+              throw Exception("Error updating favorite status: $e");
+            }
           },
         );
 
@@ -36,18 +58,19 @@ class ActionButtonsRow extends StatelessWidget {
           tooltip: "Suggest a new trade option",
           items: [],
           isSuggestionMode: true,
-          tradeId: tradeId,
-          tradePageController: tradePageController,
+          tradeId: widget.tradeId,
+          tradePageController: widget.tradePageController,
         );
+
 
         final participateButton = ParticipationSuggestionToggleButton(
           iconOn: Icons.check_circle,
           iconOff: Icons.radio_button_unchecked,
           tooltip: "Participate in this trade",
-          items: items,
+          items: widget.items,
           isSuggestionMode: false,
-          tradeId: tradeId,
-          tradePageController: tradePageController,
+          tradeId: widget.tradeId,
+          tradePageController: widget.tradePageController,
         );
 
         // Action buttons group

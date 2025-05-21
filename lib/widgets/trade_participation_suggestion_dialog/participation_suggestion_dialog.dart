@@ -5,7 +5,6 @@ import '../../controllers/participation_suggestion_dialog_controller.dart';
 import '../../controllers/trades_page_controller.dart';
 import '../../models/item_model.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../repositories/trade_participation_repository.dart';
 import 'image_picker_section.dart';
 import 'item_selector.dart';
 
@@ -14,14 +13,14 @@ class ParticipationSuggestionDialog extends StatefulWidget {
   final bool isSuggestionMode;
   final String submitButtonText;
   final String tradeId;
-  final TradePageController tradeParticipationRepository;
+  final TradePageController tradePageController;
 
   const ParticipationSuggestionDialog({
     super.key,
     required this.items,
     this.isSuggestionMode = false,
     this.submitButtonText = "Submit Participation",
-    required this.tradeParticipationRepository,
+    required this.tradePageController,
     required this.tradeId,
   });
 
@@ -50,28 +49,22 @@ class _ParticipationSuggestionDialogState extends State<ParticipationSuggestionD
   }
 
   void _submit() async{
-    if (_controller.validate()) {
-      try {
-        final newItem = _controller.createItem();
-        final success = await widget.tradeParticipationRepository.participateInTrade(newItem, widget.tradeId);
-        if (success) {
-          Navigator.pop(context, true);
-          SuccessfulConfirmationMassage.show(
-            context,
-            widget.isSuggestionMode
-                ? "Trade suggestion submitted successfully"
-                : "Participation submitted successfully",
+      if (_controller.validate()) {
+        try {
+          final newItem = _controller.createItem();
+          final success =widget.isSuggestionMode ? await widget.tradePageController.suggestItem(newItem, widget.tradeId):await widget.tradePageController.participateInTrade(newItem, widget.tradeId);
+          if (success) {
+            Navigator.pop(context, true);
+            SuccessfulConfirmationMassage.show(context, widget.isSuggestionMode ? "Trade suggestion submitted successfully" : "Participation submitted successfully",);
+          }
+        } catch (e) {
+          ErrorConfirmationMassage.show(
+            context, widget.isSuggestionMode ? "Failed to submit participation: ${e.toString()}" : "Failed to suggest item: ${e.toString()}",
           );
         }
-      } catch (e) {
-        ErrorConfirmationMassage.show(
-          context,
-          "Failed to submit participation: ${e.toString()}",
-        );
+      } else {
+        setState(() {});
       }
-    } else {
-      setState(() {});
-    }
   }
 
   @override

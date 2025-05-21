@@ -7,6 +7,6 @@ abstract class TradeRepository {
   Future<void> deleteTrade(String tradeId);
   Future<List<TradeCardModel>> getUserTrades(String userId);
   Future<List<TradeCardModel>> getTradesByCategory(String categoryId);
-  //Future<List<TradeCardModel>> getTradesByStatus(TradeStatus status);
+  Future<List<TradeCardModel>> getTradesByStatus(TradeStatus status);
   Future<bool> finishTrade(String tradeId);
 }
