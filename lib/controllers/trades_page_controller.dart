@@ -81,9 +81,7 @@ class TradePageController {
       if(flag == false){
         trades.clear();
       }
-
       //trades.clear();
-
       final loadedTrades = flag ? await _tradeRepository.getMoreTradesByCategory(categoryId) : await _tradeRepository.getTradesByCategory(categoryId);
       //final loadedTrades = await _tradeRepository.getMoreTradesByCategory(categoryId);
 
@@ -235,6 +233,7 @@ class TradePageController {
     try {
       final success = await _tradeItemSuggestionRepository.suggestItem(item, tradeId);
       if (success) {
+        flag = false;
         await loadTrades();
       }
       return true;
@@ -286,7 +285,6 @@ class TradePageController {
       final isFavorite = await _tradeFavoriteRepository.isFavorite(tradeId);
       _tradeFavoriteStatus[tradeId] = isFavorite;
       _notifyStateChanged();
-      print("---------------------------------------------------------$isFavorite");
       return isFavorite;
     } catch (e) {
       onError?.call('Error checking favorite for trade $tradeId: $e');

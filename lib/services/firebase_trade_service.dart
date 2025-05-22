@@ -2,8 +2,11 @@ import 'package:trade_app/models/trade_card_model.dart';
 import 'package:trade_app/repositories/trade_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'cloudinary_image_service.dart';
+
 class FirebaseTradeService implements TradeRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
   var lastDoc = null;
 
   @override

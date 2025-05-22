@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:trade_app/models/trade_card_model.dart';
-import 'package:trade_app/repositories/trade_participation_repository.dart';
 import 'package:trade_app/widgets/trade_card/trade_items_row.dart';
 import '../../controllers/profile_data_controller.dart';
 import '../../controllers/trades_page_controller.dart';

@@ -52,7 +52,7 @@ class _ParticipationSuggestionDialogState extends State<ParticipationSuggestionD
       if (_controller.validate()) {
         try {
           final newItem = _controller.createItem();
-          final success =widget.isSuggestionMode ? await widget.tradePageController.suggestItem(newItem, widget.tradeId):await widget.tradePageController.participateInTrade(newItem, widget.tradeId);
+          final success =widget.isSuggestionMode ? await widget.tradePageController.suggestItem(await newItem, widget.tradeId):await widget.tradePageController.participateInTrade(await newItem, widget.tradeId);
           if (success) {
             Navigator.pop(context, true);
             SuccessfulConfirmationMassage.show(context, widget.isSuggestionMode ? "Trade suggestion submitted successfully" : "Participation submitted successfully",);

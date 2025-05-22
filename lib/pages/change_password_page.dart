@@ -51,7 +51,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
           _currentPasswordError = 'Current password is incorrect';
         });
       } catch (e) {
-        print("❌ General error: $e");
+        print("General error: $e");
       }
     }
   }

@@ -4,7 +4,6 @@ import 'package:trade_app/widgets/confirmation_messages/successful_confirmation_
 import 'package:trade_app/widgets/trade_participation_suggestion_dialog/participation_suggestion_dialog.dart';
 import '../../controllers/trades_page_controller.dart';
 import '../../models/item_model.dart';
-import '../../repositories/trade_participation_repository.dart';
 import 'icon_toggle_button.dart';
 
 class ParticipationSuggestionToggleButton extends StatefulWidget {

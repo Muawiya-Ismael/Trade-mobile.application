@@ -18,7 +18,7 @@ class ItemImage extends StatelessWidget {
     return images.isNotEmpty
         ? ClipRRect(
       borderRadius: BorderRadius.circular(16),
-      child: Image.asset(
+      child: Image.network(
         images[0],
         fit: BoxFit.cover,
         width: width,

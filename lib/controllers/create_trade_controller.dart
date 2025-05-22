@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:trade_app/controllers/participation_suggestion_dialog_controller.dart';
@@ -7,6 +9,7 @@ import '../models/trade_card_model.dart';
 import '../models/trade_items_model.dart';
 import 'package:intl/intl.dart';
 import '../repositories/trade_repository.dart';
+import '../services/cloudinary_image_service.dart';
 import '../widgets/dialog/confirmation_dialog.dart';
 
 class CreateTradeController {
@@ -19,6 +22,10 @@ class CreateTradeController {
   final TradeRepository _tradeRepository;
   final String categoryId;
 
+  final CloudinaryImageService _cloudinaryService = CloudinaryImageService(
+    'div0origu',
+    'trades',
+  );
 
   CreateTradeController(this.categoryId, {required TradeRepository tradeRepository}):_tradeRepository = tradeRepository{
     yourItemController = ParticipationSuggestionController(items: const[],);
@@ -64,7 +71,9 @@ class CreateTradeController {
         preferredItemsControllers.every((c) => c.validate())) {
       try {
         final trade = createTradeCard();
-        await _tradeRepository.createTrade(trade);
+        await _tradeRepository.createTrade(await trade);
+
+
         return true;
       } catch (e) {
         debugPrint('Error creating trade: $e');
@@ -74,28 +83,43 @@ class CreateTradeController {
     return false;
   }
 
-  TradeCardModel createTradeCard() {
+  Future<List<String>> _uploadImages(List<File> selectedImages) async {
+    final List<String> imageUrls = [];
+    for (final image in selectedImages) {
+      try {
+        final imageUrl = await _cloudinaryService.uploadImage(image);
+        imageUrls.add(imageUrl);
+      } catch (e) {
+        print('Error uploading image: $e');
+      }
+    }
+    return imageUrls;
+  }
+
+  Future<TradeCardModel> createTradeCard() async{
     final yourItem = TradeItemModel(
       uid: profileDataController.currentUserId,
       name:yourItemController.itemTitleController.text.trim(),
       description: yourItemController.descriptionController.text.trim(),
-      images: yourItemController.selectedImages.map((file) => file.path).toList(),
+      images: await _uploadImages(yourItemController.selectedImages),
     );
 
-    final preferredItems = preferredItemsControllers.map((controller) {
-      return TradeItemModel(
-        uid: profileDataController.currentUserId,
-        name:  controller.itemTitleController.text.trim(),
-        description: controller.descriptionController.text.trim(),
-        images: controller.selectedImages.map((file) => file.path).toList(),
-      );
-    }).toList();
+    final List<TradeItemModel> preferredItems = await Future.wait(
+      preferredItemsControllers.map((controller) async {
+        return TradeItemModel(
+          uid: profileDataController.currentUserId,
+          name: controller.itemTitleController.text.trim(),
+          description: controller.descriptionController.text.trim(),
+          images: await _uploadImages(controller.selectedImages),
+        );
+      }),
+    );
 
     return TradeCardModel(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       uid: profileDataController.currentUserId,
       categoryId: categoryId,
-      profileImage: 'assets/images/default_user.png',
+      profileImage: 'assets/images/user.png',
       name: profileDataController.currentUserName,
       date: DateFormat('yyyy-MM-dd').format(DateTime.now()),
       status: TradeStatus.pending,

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:trade_app/controllers/trades_page_controller.dart';
 import 'package:trade_app/widgets/confirmation_messages/error_consfirmation_massage.dart';
 import 'package:trade_app/widgets/confirmation_messages/successful_confirmation_massage.dart';
-import '../repositories/trade_repository.dart';
 import '../widgets/trade_card/trade_card.dart';
 import '../widgets/SingleCategoryAppbar.dart' as widgets;
 
@@ -86,7 +85,7 @@ class _TradesPageState extends State<TradesPage> {
         suggestions: [],
         onQueryChanged: (String) {},
         onTradeCreated: () async {
-           _controller.setFlag = false;
+          _controller.setFlag = false;
           await _controller.loadTrades();
         },
       ),

@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:trade_app/pages/trades_page.dart';
-
-import '../services/firebase_trade_service.dart';
-
 class CategoryCard extends StatelessWidget {
   final String title;
   final String bgImage;
