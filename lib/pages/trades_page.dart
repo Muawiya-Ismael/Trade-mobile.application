@@ -16,6 +16,30 @@ class TradesPage extends StatefulWidget {
 
 class _TradesPageState extends State<TradesPage> {
   late final TradePageController _controller;
+  var scrollController = ScrollController();
+
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   _controller = TradePageController(widget.categoryId)
+  //     ..onStateChanged = _handleStateChanged
+  //     ..onError = _handleError
+  //     ..loadTrades();
+  //
+  //   scrollController.addListener(() {
+  //     if (scrollController.position.pixels >=
+  //         scrollController.position.maxScrollExtent) {
+  //       _controller.loadTrades();
+  //     }
+  //   });
+  // }
+  //
+  // @override
+  // void dispose() {
+  //   _controller.dispose();
+  //   super.dispose();
+  // }
+
 
   @override
   void initState() {
@@ -24,10 +48,22 @@ class _TradesPageState extends State<TradesPage> {
       ..onStateChanged = _handleStateChanged
       ..onError = _handleError
       ..loadTrades();
+
+    scrollController.addListener(_handleScroll);
+  }
+
+  void _handleScroll() {
+    final maxScroll = scrollController.position.maxScrollExtent;
+    final currentScroll = scrollController.position.pixels;
+
+    if (currentScroll >= maxScroll) {
+      _controller.loadMoreTrades();
+    }
   }
 
   @override
   void dispose() {
+    scrollController.removeListener(_handleScroll);
     _controller.dispose();
     super.dispose();
   }
@@ -50,6 +86,7 @@ class _TradesPageState extends State<TradesPage> {
         suggestions: [],
         onQueryChanged: (String) {},
         onTradeCreated: () async {
+           _controller.setFlag = false;
           await _controller.loadTrades();
         },
       ),
@@ -93,6 +130,7 @@ class _TradesPageState extends State<TradesPage> {
 
   Widget _buildGridView(double aspectRatio) {
     return GridView.builder(
+      controller: scrollController,
       padding: const EdgeInsets.all(8),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
@@ -122,6 +160,7 @@ class _TradesPageState extends State<TradesPage> {
     return RefreshIndicator(
       onRefresh: _controller.loadTrades,
       child: ListView.builder(
+        controller: scrollController,
         padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 8.0),
         itemCount: _controller.trades.length,
         itemBuilder: (context, index) {

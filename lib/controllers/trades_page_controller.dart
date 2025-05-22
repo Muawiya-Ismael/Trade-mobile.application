@@ -26,6 +26,13 @@ class TradePageController {
   bool isLoading = false;
   bool isParticipatingLoading = false;
   final String categoryId;
+  var lastDoc;
+  bool flag = false;
+
+  set setFlag(bool value) {
+    flag = value;
+  }
+  bool get getFlag => flag;
   //final Map<String, bool> _participationStatus = {};
 
   VoidCallback? onStateChanged;
@@ -47,13 +54,41 @@ class TradePageController {
   //   }
   // }
 
+  bool _isLoadingMore = false;
+
+  Future<void> loadMoreTrades() async {
+    if (_isLoadingMore || isLoading) {
+      return;
+    }
+
+    _isLoadingMore = true;
+    try {
+      final loadedTrades = await _tradeRepository.getMoreTradesByCategory(categoryId);
+
+        trades.addAll(loadedTrades);
+        _notifyStateChanged();
+
+    } catch (e) {
+      onError?.call('Error loading more trades: $e');
+    } finally {
+      _isLoadingMore = false;
+    }
+  }
+
   Future<void> loadTrades() async {
     _setLoading(true);
     try {
-      final loadedTrades = await _tradeRepository.getTradesByCategory(categoryId);
-      trades.clear();
+      if(flag == false){
+        trades.clear();
+      }
+
+      //trades.clear();
+
+      final loadedTrades = flag ? await _tradeRepository.getMoreTradesByCategory(categoryId) : await _tradeRepository.getTradesByCategory(categoryId);
+      //final loadedTrades = await _tradeRepository.getMoreTradesByCategory(categoryId);
+
+      flag = true;
       trades.addAll(loadedTrades);
-      //await checkAllParticipationStatus();
       _notifyStateChanged();
     } catch (e) {
       onError?.call('Error loading trades: $e');

@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:trade_app/models/trade_card_model.dart';
 
 abstract class TradeRepository {
@@ -7,6 +6,7 @@ abstract class TradeRepository {
   Future<void> deleteTrade(String tradeId);
   Future<List<TradeCardModel>> getUserTrades(String userId);
   Future<List<TradeCardModel>> getTradesByCategory(String categoryId);
+  Future<List<TradeCardModel>> getMoreTradesByCategory(String categoryId);
   Future<List<TradeCardModel>> getTradesByStatus(TradeStatus status);
   Future<bool> finishTrade(String tradeId);
 }

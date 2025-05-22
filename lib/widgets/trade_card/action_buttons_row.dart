@@ -17,7 +17,8 @@ class ActionButtonsRow extends StatefulWidget {
 }
 
 class _ActionButtonsRowState extends State<ActionButtonsRow> {
-  bool inFavorites = false;
+  bool _inFavorites = false;
+  bool _isLoading = true;
 
   @override
   void initState() {
@@ -26,37 +27,61 @@ class _ActionButtonsRowState extends State<ActionButtonsRow> {
   }
 
   Future<void> _loadFavoriteStatus() async {
-    final isFavorite = await widget.tradePageController.checkTradeFavorite(widget.tradeId);
-    setState(() {
-      inFavorites = isFavorite;
-    });
-  }
-
-  Future<void> _toggleFavorite() async {
     try {
-      if (inFavorites) {
-        await widget.tradePageController.removeFromFavorites(widget.tradeId);
-      } else {
-        await widget.tradePageController.addToFavorites(widget.tradeId);
+      final isFavorite = await widget.tradePageController.checkTradeFavorite(widget.tradeId);
+      if (mounted) {
+        setState(() {
+          _inFavorites = isFavorite;
+          _isLoading = false;
+        });
       }
-
-      setState(() {
-        inFavorites = !inFavorites;
-      });
-
-      SuccessfulConfirmationMassage.show(
-          context,
-          inFavorites ? "Added to favorites" : "Removed from favorites"
-      );
-
     } catch (e) {
-      ErrorConfirmationMassage.show(
-          context,
-          inFavorites ? "Failed to remove from favorites: $e" : "Failed to add to favorites: $e"
-      );
+      if (mounted) {
+        setState(() {
+          _inFavorites = false;
+          _isLoading = false;
+        });
+      }
+      debugPrint("Error loading favorite status: $e");
     }
   }
 
+  Future<void> _toggleFavoriteStatus() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      bool success;
+      if (_inFavorites) {
+        success = await widget.tradePageController.removeFromFavorites(widget.tradeId);
+      } else {
+        success = await widget.tradePageController.addToFavorites(widget.tradeId);
+      }
+
+      if (success && mounted) {
+        setState(() {
+          _inFavorites = !_inFavorites;
+          _isLoading = false;
+        });
+
+        SuccessfulConfirmationMassage.show(
+            context,
+            _inFavorites ? "Added to favorites" : "Removed from favorites"
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Error updating favorite status: $e"))
+        );
+      }
+    }
+  }
   @override
   Widget build(BuildContext context)  {
 
@@ -64,11 +89,11 @@ class _ActionButtonsRowState extends State<ActionButtonsRow> {
       builder: (context, constraints) {
         final bool isNarrowScreen = constraints.maxWidth < 200;
         final favoriteButton =  IconToggleButton(
-          iconOff:inFavorites ? Icons.star:  Icons.star_border,
-          iconOn:inFavorites ? Icons.star:  Icons.star_border,
-          initialState: inFavorites,
-          tooltip:inFavorites ? "Remove from favorites" : "Add to favorites",
-          onPressed: _toggleFavorite,
+          iconOff:_inFavorites ? Icons.star:  Icons.star_border,
+          iconOn:_inFavorites ? Icons.star:  Icons.star_border,
+          initialState: _inFavorites,
+          tooltip:_inFavorites ? "Remove from favorites" : "Add to favorites",
+          onPressed: _toggleFavoriteStatus,
         );
 
         final suggestionButton = ParticipationSuggestionToggleButton(
