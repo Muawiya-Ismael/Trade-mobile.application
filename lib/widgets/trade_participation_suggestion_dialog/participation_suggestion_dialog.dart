@@ -32,6 +32,7 @@ class _ParticipationSuggestionDialogState extends State<ParticipationSuggestionD
   late final ParticipationSuggestionController _controller;
   final ImagePicker _picker = ImagePicker();
   final _formKey = GlobalKey<FormState>();
+  bool _isClicked = false;
 
   @override
   void initState() {
@@ -51,6 +52,8 @@ class _ParticipationSuggestionDialogState extends State<ParticipationSuggestionD
   void _submit() async{
       if (_controller.validate()) {
         try {
+          _isClicked = true;
+          setState(() {});
           final newItem = _controller.createItem();
           final success =widget.isSuggestionMode ? await widget.tradePageController.suggestItem(await newItem, widget.tradeId):await widget.tradePageController.participateInTrade(await newItem, widget.tradeId);
           if (success) {
@@ -61,6 +64,9 @@ class _ParticipationSuggestionDialogState extends State<ParticipationSuggestionD
           ErrorConfirmationMassage.show(
             context, widget.isSuggestionMode ? "Failed to submit participation: ${e.toString()}" : "Failed to suggest item: ${e.toString()}",
           );
+        }
+        finally {
+          _isClicked = false;
         }
       } else {
         setState(() {});
@@ -137,7 +143,17 @@ class _ParticipationSuggestionDialogState extends State<ParticipationSuggestionD
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
-                  child: Text(widget.submitButtonText),
+                  child:_isClicked
+                      ? const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 3,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                  )
+                      : Text(widget.submitButtonText),
+
                 ),
               ],
             ),

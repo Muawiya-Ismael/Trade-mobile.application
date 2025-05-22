@@ -27,6 +27,9 @@ class CreateTradeController {
     'trades',
   );
 
+  bool _isSubmitting = false;
+  bool get isSubmitting => _isSubmitting;
+
   CreateTradeController(this.categoryId, {required TradeRepository tradeRepository}):_tradeRepository = tradeRepository{
     yourItemController = ParticipationSuggestionController(items: const[],);
     addPreferredItemController();
@@ -66,18 +69,20 @@ class CreateTradeController {
   }
 
   Future<bool> submit() async {
+    if (_isSubmitting) return false;
     if (formKey.currentState!.validate() &&
         yourItemController.validate() &&
         preferredItemsControllers.every((c) => c.validate())) {
       try {
+        _isSubmitting = true;
         final trade = createTradeCard();
         await _tradeRepository.createTrade(await trade);
-
-
         return true;
       } catch (e) {
         debugPrint('Error creating trade: $e');
         return false;
+      } finally {
+        _isSubmitting = false;
       }
     }
     return false;
