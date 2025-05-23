@@ -18,8 +18,9 @@ class TradePageController {
   final TradeRepository _tradeRepository = FirebaseTradeService();
   final TradeParticipationRepository _participationRepository = FirebaseTradeParticipationService();
   final TradeItemSuggestionRepository _tradeItemSuggestionRepository = FirebaseTradeItemSuggestionService();
-  final TradeFavoriteRepository _tradeFavoriteRepository = FirebaseTradeFavoriteService();
+  // final TradeFavoriteRepository _tradeFavoriteRepository = FirebaseTradeFavoriteService();
   final ProfileDataController profileDataController = ProfileDataController();
+  final TradeFavoriteRepository _favoriteRepository = FirebaseTradeFavoriteService();
 
 
   final List<TradeCardModel> trades = [];
@@ -198,7 +199,7 @@ class TradePageController {
     try {
       _setParticipatingLoading(true);
       await _participationRepository.withdrawFromTrade(tradeId);
-     // _participationStatus[tradeId] = false;
+      // _participationStatus[tradeId] = false;
       _notifyStateChanged();
     } catch (e) {
       onError?.call('Error withdrawing from trade: $e');
@@ -245,32 +246,26 @@ class TradePageController {
 
   Future<bool> addToFavorites(String tradeId) async {
     try {
-      final success = await _tradeFavoriteRepository.addToFavorites(tradeId);
-       if (success) {
-         await loadTrades();
-       }
-      return true;
+      return await _favoriteRepository.addToFavorites(tradeId);
     } catch (e) {
-      onError?.call('Error favoriting trade: $e');
+      debugPrint('Error adding to favorites: $e');
+      throw Exception('Failed to add to favorites');
     }
-    return false;
   }
 
   Future<bool> removeFromFavorites(String tradeId) async {
     try {
-      final success = await _tradeFavoriteRepository.removeFromFavorites(tradeId);
-      if (success) {
-        await loadTrades();
-      }
-      return true;
+      return await _favoriteRepository.removeFromFavorites(tradeId);
     } catch (e) {
-      onError?.call('Error unfavoriting trade: $e');
+      debugPrint('Error removing from favorites: $e');
+      throw Exception('Failed to remove from favorites');
     }
-    return false;
   }
+
+
   Future<bool> isFavorite(String tradeId) async {
     try {
-      final isFavorite = await _tradeFavoriteRepository.isFavorite(tradeId);
+      final isFavorite = await _favoriteRepository.isFavorite(tradeId);
       return isFavorite;
     } catch (e) {
       onError?.call('Error checking favorite status: $e');
@@ -278,19 +273,27 @@ class TradePageController {
     }
   }
 
-  final Map<String, bool> _tradeFavoriteStatus = {};
 
   Future<bool> checkTradeFavorite(String tradeId) async {
     try {
-      final isFavorite = await _tradeFavoriteRepository.isFavorite(tradeId);
-      _tradeFavoriteStatus[tradeId] = isFavorite;
-      _notifyStateChanged();
-      return isFavorite;
+      return await _favoriteRepository.isFavorite(tradeId);
     } catch (e) {
-      onError?.call('Error checking favorite for trade $tradeId: $e');
+      debugPrint('Error checking favorite status: $e');
       return false;
     }
   }
 
+  Future<List<String>> getFavoriteTrades() async {
+    try {
+      return await _favoriteRepository.getFavoriteTrades();
+    } catch (e) {
+      debugPrint('Error getting all favorites: $e');
+      return [];
+    }
+  }
 
+  Stream<List<String>> getFavoritesStream() {
+    final service = _favoriteRepository as FirebaseTradeFavoriteService;
+    return service.favoritesStream();
+  }
 }

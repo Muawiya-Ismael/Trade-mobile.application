@@ -28,7 +28,7 @@ class TradeCard extends StatelessWidget {
         child: Column(
           children: [
             CardHeader(showMenu: tradeCardModel.uid == profileDataController.currentUserId,name: tradeCardModel.name, date: tradeCardModel.date,profileImage: tradeCardModel.profileImage,
-              onDelete: onDelete!,
+              onDelete: onDelete,
               ),
             const SizedBox(height: 16),
             TradeItemsRow(

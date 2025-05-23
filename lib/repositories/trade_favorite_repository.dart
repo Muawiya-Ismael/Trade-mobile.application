@@ -3,4 +3,6 @@ abstract class TradeFavoriteRepository {
   Future<bool> removeFromFavorites(String tradeId);
   Future<List<String>> getFavoriteTrades();
   Future<bool> isFavorite(String tradeId);
+
+  Stream<List<String>> favoritesStream();
 }

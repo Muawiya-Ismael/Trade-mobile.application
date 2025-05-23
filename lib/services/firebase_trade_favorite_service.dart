@@ -1,10 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import '../controllers/profile_data_controller.dart';
 import '../repositories/trade_favorite_repository.dart';
 
 class FirebaseTradeFavoriteService implements TradeFavoriteRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final profileDataController = ProfileDataController();
+
 
   @override
   Future<bool> addToFavorites(String tradeId) async {
@@ -18,20 +20,38 @@ class FirebaseTradeFavoriteService implements TradeFavoriteRepository {
 
       batch.set(userFavoritesDocRef, {
         'favoriteTrades': FieldValue.arrayUnion([tradeId]),
+        'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
 
       await batch.commit();
       return true;
-
     } catch (e) {
+      debugPrint('Failed to add to favorites: $e');
       throw Exception('Failed to add to favorites: $e');
     }
   }
 
+
+
   @override
-  Future<List<String>> getFavoriteTrades() {
-    // TODO: implement getFavoriteTrades
-    throw UnimplementedError();
+  Future<List<String>> getFavoriteTrades() async {
+    try {
+      final userId = profileDataController.currentUserId;
+
+      final userFavoritesDoc = await _firestore
+          .collection('userFavorites')
+          .doc(userId)
+          .get();
+
+      if (!userFavoritesDoc.exists) {
+        return [];
+      }
+
+      return List<String>.from(userFavoritesDoc.data()?['favoriteTrades'] ?? []);
+    } catch (e) {
+      debugPrint('Failed to get favorite trades: $e');
+      return [];
+    }
   }
 
   @override
@@ -47,11 +67,12 @@ class FirebaseTradeFavoriteService implements TradeFavoriteRepository {
       if (!userFavoritesDoc.exists) {
         return false;
       }
-      final participatedTrades = List<String>.from(
+      final favoriteTrades = List<String>.from(
           userFavoritesDoc.data()?['favoriteTrades'] ?? []
       );
-      return participatedTrades.contains(tradeId);
+      return favoriteTrades.contains(tradeId);
     } catch (e) {
+      debugPrint('Failed to check favorite status: $e');
       throw Exception('Failed to check favorite status: $e');
     }
   }
@@ -60,22 +81,43 @@ class FirebaseTradeFavoriteService implements TradeFavoriteRepository {
   Future<bool> removeFromFavorites(String tradeId) async {
     final userId = profileDataController.currentUserId;
     try {
-      final batch = _firestore.batch();
-
       final userFavoritesDocRef = _firestore
           .collection('userFavorites')
           .doc(userId);
 
-      batch.update(userFavoritesDocRef, {
+      final doc = await userFavoritesDocRef.get();
+      if (!doc.exists) {
+        return false;
+      }
+
+      await userFavoritesDocRef.update({
         'favoriteTrades':  FieldValue.arrayRemove([tradeId]),
+        'updatedAt': FieldValue.serverTimestamp(),
       });
 
-      await batch.commit();
       return true;
-
     } catch (e) {
-      throw Exception('Failed to add to favorites: $e');
+      debugPrint('Failed to remove from favorites: $e');
+      throw Exception('Failed to remove from favorites: $e');
     }
   }
+  @override
+  Stream<List<String>> favoritesStream() {
+    final userId = profileDataController.currentUserId;
+
+    return _firestore
+        .collection('userFavorites')
+        .doc(userId)
+        .snapshots()
+        .map((snapshot) {
+      if (!snapshot.exists) {
+        return [];
+      }
+      return List<String>.from(snapshot.data()?['favoriteTrades'] ?? []);
+    });
+  }
+
+
+
 
 }

@@ -9,7 +9,12 @@ class ActionButtonsRow extends StatefulWidget {
   final List<TradeItemModel> items;
   final String tradeId;
   final TradePageController tradePageController;
-  const ActionButtonsRow({super.key, required this.items, required this.tradePageController, required this.tradeId});
+  const ActionButtonsRow({
+    super.key,
+    required this.items,
+    required this.tradePageController,
+    required this.tradeId
+  });
 
   @override
   State<ActionButtonsRow> createState() => _ActionButtonsRowState();
@@ -81,17 +86,24 @@ class _ActionButtonsRowState extends State<ActionButtonsRow> {
       }
     }
   }
-  @override
-  Widget build(BuildContext context)  {
 
+  @override
+  Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final bool isNarrowScreen = constraints.maxWidth < 200;
-        final favoriteButton =  IconToggleButton(
-          iconOff:_inFavorites ? Icons.star:  Icons.star_border,
-          iconOn:_inFavorites ? Icons.star:  Icons.star_border,
+
+        final favoriteButton = _isLoading
+            ? const SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(strokeWidth: 2)
+        )
+            : IconToggleButton(
+          iconOff: _inFavorites ? Icons.star : Icons.star_border,
+          iconOn: _inFavorites ? Icons.star : Icons.star_border,
           initialState: _inFavorites,
-          tooltip:_inFavorites ? "Remove from favorites" : "Add to favorites",
+          tooltip: _inFavorites ? "Remove from favorites" : "Add to favorites",
           onPressed: _toggleFavoriteStatus,
         );
 
