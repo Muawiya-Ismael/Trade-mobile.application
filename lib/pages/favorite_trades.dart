@@ -30,15 +30,73 @@ class _FavoriteTradesPageState extends State<FavoriteTradesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Favorite Trades'),
+        title: Column(
+          children: [
+            const Text('Favorite Trades'),
+            StreamBuilder<List<String>>(
+              stream: _favoritesController.favoritesStream,
+              builder: (context, snapshot) {
+                final count = _favoritesController.favoriteTrades.length;
+                return Text(
+                  '$count saved trade${count == 1 ? '' : 's'}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurface.withOpacity(0.7),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
         centerTitle: true,
         elevation: 0,
       ),
-      body: RefreshIndicator(
-        onRefresh: _favoritesController.loadFavoriteTrades,
-        child: _buildContent(),
+      body: Column(
+        children: [
+          if (!_favoritesController.isLoading && _favoritesController.favoriteTrades.isNotEmpty)
+            _buildTradeCounter(theme),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _favoritesController.loadFavoriteTrades,
+              child: _buildContent(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTradeCounter(ThemeData theme) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primaryContainer.withOpacity(0.3),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: theme.colorScheme.primary.withOpacity(0.2),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.star,
+            color: theme.colorScheme.primary,
+            size: 20,
+          ),
+          const SizedBox(width: 12),
+          Text(
+            'You have ${_favoritesController.favoriteTrades.length} favorite trades',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurface,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
       ),
     );
   }
