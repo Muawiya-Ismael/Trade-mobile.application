@@ -11,7 +11,7 @@ import 'util.dart';
 import 'theme.dart';
 import 'package:trade_app/Pages/Home.dart';
 import 'package:trade_app/widgets/UserNavBar.dart';
-import 'Pages/MyTrades.dart';
+import 'Pages/my_trades.dart';
 import 'pages/logIn.dart';
 
 void main() async{

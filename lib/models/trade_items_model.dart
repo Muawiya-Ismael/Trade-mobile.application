@@ -18,4 +18,5 @@ class TradeItemsModel{
   factory TradeItemsModel.fromJson(Map<String, dynamic> json) =>
       _$TradeItemsModelFromJson(json);
   Map<String, dynamic> toJson() => _$TradeItemsModelToJson(this);
+
 }

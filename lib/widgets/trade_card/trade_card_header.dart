@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../Trade_card_header/card_menu_button.dart';
 import '../Trade_card_header/date_text.dart';
@@ -54,9 +53,9 @@ class CardHeader extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (showDate) DateText(date: date),
-                if (showMenu)
+                if (showMenu && onDelete != null) // Added null check here
                   CardMenuButton(
-                    onDelete: onDelete!,
+                    onDelete: onDelete!, // Now safe to use ! since we checked above
                   ),
               ],
             ),
