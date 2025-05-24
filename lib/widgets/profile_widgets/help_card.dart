@@ -1,6 +1,4 @@
-
 import 'package:flutter/material.dart';
-
 
 class HelpCard extends StatelessWidget {
   final Function(BuildContext) onCloseAccount;
@@ -43,6 +41,18 @@ class HelpCard extends StatelessWidget {
             ),
             onTap: () {
               Navigator.pushNamed(context, '/support');
+            },
+          ),
+          Divider(height: 0, color: theme.colorScheme.outline.withOpacity(0.2)),
+          ListTile(
+            title: Text('My Support Requests', style: theme.textTheme.titleSmall),
+            trailing: Icon(
+              Icons.arrow_forward_ios,
+              size: 18,
+              color: theme.colorScheme.primary,
+            ),
+            onTap: () {
+              Navigator.pushNamed(context, '/my-support-requests');
             },
           ),
           Divider(height: 0, color: theme.colorScheme.outline.withOpacity(0.2)),
