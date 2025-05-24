@@ -1,31 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:trade_app/controllers/favorites_page_controller.dart';
 import 'package:trade_app/controllers/trades_page_controller.dart';
 import 'package:trade_app/widgets/favorite_trade/empty_favorites_state.dart';
 import 'package:trade_app/widgets/favorite_trade/favorite_trade_card.dart';
 
-class FavoriteTradesPage extends StatefulWidget {
+class FavoriteTradesPage extends StatelessWidget {
   const FavoriteTradesPage({super.key});
 
   @override
-  State<FavoriteTradesPage> createState() => _FavoriteTradesPageState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (context) => FavoritesPageController()..loadFavoriteTrades(),
+      child: const _FavoriteTradesPageContent(),
+    );
+  }
 }
 
-class _FavoriteTradesPageState extends State<FavoriteTradesPage> {
-  late final FavoritesPageController _favoritesController;
+class _FavoriteTradesPageContent extends StatefulWidget {
+  const _FavoriteTradesPageContent();
+
+  @override
+  State<_FavoriteTradesPageContent> createState() => _FavoriteTradesPageContentState();
+}
+
+class _FavoriteTradesPageContentState extends State<_FavoriteTradesPageContent> {
   late final TradePageController _tradePageController;
 
   @override
   void initState() {
     super.initState();
-    _favoritesController = FavoritesPageController();
     _tradePageController = TradePageController('all');
-    _favoritesController.onStateChanged = _refreshUI;
-    _favoritesController.loadFavoriteTrades();
-  }
-
-  void _refreshUI() {
-    if (mounted) setState(() {});
   }
 
   @override
@@ -37,15 +42,19 @@ class _FavoriteTradesPageState extends State<FavoriteTradesPage> {
         title: Column(
           children: [
             const Text('Favorite Trades'),
-            StreamBuilder<List<String>>(
-              stream: _favoritesController.favoritesStream,
-              builder: (context, snapshot) {
-                final count = _favoritesController.favoriteTrades.length;
-                return Text(
-                  '$count saved trade${count == 1 ? '' : 's'}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withOpacity(0.7),
-                  ),
+            Consumer<FavoritesPageController>(
+              builder: (context, controller, child) {
+                return StreamBuilder<List<String>>(
+                  stream: controller.favoritesStream,
+                  builder: (context, snapshot) {
+                    final count = controller.favoriteTrades.length;
+                    return Text(
+                      '$count saved trade${count == 1 ? '' : 's'}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurface.withOpacity(0.7),
+                      ),
+                    );
+                  },
                 );
               },
             ),
@@ -54,22 +63,38 @@ class _FavoriteTradesPageState extends State<FavoriteTradesPage> {
         centerTitle: true,
         elevation: 0,
       ),
-      body: Column(
-        children: [
-          if (!_favoritesController.isLoading && _favoritesController.favoriteTrades.isNotEmpty)
-            _buildTradeCounter(theme),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: _favoritesController.loadFavoriteTrades,
-              child: _buildContent(),
-            ),
-          ),
-        ],
+      body: Consumer<FavoritesPageController>(
+        builder: (context, controller, child) {
+
+          if (controller.errorMessage != null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(controller.errorMessage!),
+                  backgroundColor: theme.colorScheme.error,
+                ),
+              );
+            });
+          }
+
+          return Column(
+            children: [
+              if (!controller.isLoading && controller.favoriteTrades.isNotEmpty)
+                _buildTradeCounter(theme, controller),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: controller.loadFavoriteTrades,
+                  child: _buildContent(controller),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 
-  Widget _buildTradeCounter(ThemeData theme) {
+  Widget _buildTradeCounter(ThemeData theme, FavoritesPageController controller) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -90,7 +115,7 @@ class _FavoriteTradesPageState extends State<FavoriteTradesPage> {
           ),
           const SizedBox(width: 12),
           Text(
-            'You have ${_favoritesController.favoriteTrades.length} favorite trades',
+            'You have ${controller.favoriteTrades.length} favorite trades',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurface,
               fontWeight: FontWeight.w500,
@@ -101,19 +126,19 @@ class _FavoriteTradesPageState extends State<FavoriteTradesPage> {
     );
   }
 
-  Widget _buildContent() {
-    if (_favoritesController.isLoading) {
+  Widget _buildContent(FavoritesPageController controller) {
+    if (controller.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (_favoritesController.favoriteTrades.isEmpty) {
+    if (controller.favoriteTrades.isEmpty) {
       return const EmptyFavoritesState();
     }
 
     return StreamBuilder<List<String>>(
-      stream: _favoritesController.favoritesStream,
+      stream: controller.favoritesStream,
       builder: (context, snapshot) {
-        final favoriteTrades = _favoritesController.favoriteTrades
+        final favoriteTrades = controller.favoriteTrades
             .where((trade) => snapshot.data?.contains(trade.id) ?? true)
             .toList();
 
@@ -125,7 +150,7 @@ class _FavoriteTradesPageState extends State<FavoriteTradesPage> {
             final trade = favoriteTrades[index];
             return FavoriteTradeCard(
               trade: trade,
-              onRemove: () => _handleRemove(trade.id, context),
+              onRemove: () => _handleRemove(trade.id, context, controller),
               tradePageController: _tradePageController,
             );
           },
@@ -134,13 +159,13 @@ class _FavoriteTradesPageState extends State<FavoriteTradesPage> {
     );
   }
 
-  Future<void> _handleRemove(String tradeId, BuildContext context) async {
-    await _favoritesController.removeFromFavorites(tradeId);
+  Future<void> _handleRemove(String tradeId, BuildContext context, FavoritesPageController controller) async {
+    await controller.removeFromFavorites(tradeId);
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Removed from favorites'),
+        content: const Text('Removed from favorites'),
         action: SnackBarAction(
           label: 'UNDO',
           onPressed: () {
@@ -153,7 +178,6 @@ class _FavoriteTradesPageState extends State<FavoriteTradesPage> {
 
   @override
   void dispose() {
-    _favoritesController.dispose();
     _tradePageController.dispose();
     super.dispose();
   }

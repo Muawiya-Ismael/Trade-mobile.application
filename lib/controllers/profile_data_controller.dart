@@ -3,7 +3,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../models/user.dart';
 
 class ProfileDataController {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
 
@@ -32,7 +31,7 @@ class ProfileDataController {
         uid: uid,
         email: email,
         name: firstName,
-        balance: 1000.0, // Default starting balance
+        balance: 1000.0,
         cardNumber: '',
         cardExpiry: '',
         paymentMethods: [],
@@ -45,22 +44,17 @@ class ProfileDataController {
     }
   }
 
-  // Get user profile data
+
   Future<UserModel?> getUserProfile() async {
     try {
-      if (currentUserId == null) return null;
-
       DocumentSnapshot doc = await _usersCollection.doc(currentUserId).get();
 
       if (doc.exists) {
         return UserModel.fromMap(doc.data() as Map<String, dynamic>);
       } else {
-        if (currentUserEmail != null) {
-          await initializeUserProfile(currentUserId!, currentUserEmail!);
-          doc = await _usersCollection.doc(currentUserId).get();
-          return UserModel.fromMap(doc.data() as Map<String, dynamic>);
-        }
-        return null;
+        await initializeUserProfile(currentUserId, currentUserEmail);
+        doc = await _usersCollection.doc(currentUserId).get();
+        return UserModel.fromMap(doc.data() as Map<String, dynamic>);
       }
     } catch (e) {
       print('Error getting user profile: $e');
@@ -71,8 +65,6 @@ class ProfileDataController {
 
   Future<bool> updateUserName(String newName) async {
     try {
-      if (currentUserId == null) return false;
-
       await _usersCollection.doc(currentUserId).update({
         'name': newName,
       });
@@ -92,9 +84,6 @@ class ProfileDataController {
     required String cvv,
   }) async {
     try {
-      if (currentUserId == null) return false;
-
-
       String lastFour = cardNumber.substring(cardNumber.length - 4);
       String maskedCard = '**** **** **** $lastFour';
 
@@ -113,8 +102,6 @@ class ProfileDataController {
 
   Future<bool> updateBalance(double newBalance) async {
     try {
-      if (currentUserId == null) return false;
-
       await _usersCollection.doc(currentUserId).update({
         'balance': newBalance,
       });
@@ -129,9 +116,6 @@ class ProfileDataController {
 
   Future<bool> adjustBalance(double amount) async {
     try {
-      if (currentUserId == null) return false;
-
-
       UserModel? user = await getUserProfile();
       if (user == null) return false;
 
@@ -150,9 +134,6 @@ class ProfileDataController {
 
   Future<bool> deleteUserAccount() async {
     try {
-      if (currentUserId == null) return false;
-
-
       await _usersCollection.doc(currentUserId).delete();
 
 
