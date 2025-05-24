@@ -5,6 +5,8 @@ import '../controllers/trades_page_controller.dart';
 import '../models/trade_card_model.dart';
 import '../widgets/trade_card/trade_card.dart';
 import '../widgets/Buttons/seagment_control.dart';
+import '../widgets/confirmation_messages/error_consfirmation_massage.dart';
+import '../widgets/confirmation_messages/successful_confirmation_massage.dart';
 
 class MyTrades extends StatelessWidget {
   const MyTrades({super.key});
@@ -35,6 +37,14 @@ class _MyTradesBodyState extends State<MyTradesBody> {
     'Success',
     'Pending',
   ];
+
+  void _showSuccess(String message) {
+    SuccessfulConfirmationMassage.show(context, message);
+  }
+
+  void _handleError(String message) {
+    ErrorConfirmationMassage.show(context, message);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +135,15 @@ class _MyTradesBodyState extends State<MyTradesBody> {
               tradeCardModel: trades[index],
               tradeId: trades[index].id,
               tradePageController: _tradePageController,
+              onDelete: () async {
+                try {
+                  await _tradePageController.deleteTrade(trades[index].id);
+                  _showSuccess('Trade deleted successfully');
+                  await controller.loadTrades();
+                } catch (e) {
+                  _handleError('Failed to delete trade');
+                }
+              },
             );
           } catch (e) {
             return Card(
@@ -155,5 +174,4 @@ class _MyTradesBodyState extends State<MyTradesBody> {
       default:
         return 'No trades found.';
     }
-  }
-}
+  }}
