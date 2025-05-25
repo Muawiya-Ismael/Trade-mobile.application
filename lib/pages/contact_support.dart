@@ -4,6 +4,8 @@ import '../widgets/contact_us/priority_selector.dart';
 import '../widgets/contact_us/support_form_fields.dart';
 import '../widgets/contact_us/support_header.dart';
 import '../widgets/contact_us/support_submit_button.dart';
+import '../widgets/confirmation_messages/error_consfirmation_massage.dart';
+import '../widgets/confirmation_messages/successful_confirmation_massage.dart';
 
 class ContactSupportPage extends StatefulWidget {
   const ContactSupportPage({Key? key}) : super(key: key);
@@ -44,23 +46,30 @@ class _ContactSupportPageState extends State<ContactSupportPage> {
 
       if (success) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Support request submitted successfully! We\'ll get back to you soon.'),
-              backgroundColor: Colors.green,
-              duration: Duration(seconds: 4),
-            ),
+          SuccessfulConfirmationMassage.show(
+            context,
+            'Support request submitted successfully! We\'ll get back to you soon.',
           );
-          Navigator.pop(context);
+          await Future.delayed(const Duration(milliseconds: 1500));
+          if (mounted) {
+            // Navigate to My Support Requests page to view the submitted request
+            Navigator.pushReplacementNamed(context, '/my-support-requests');
+          }
         }
       } else {
         if (mounted) {
-          _showErrorSnackBar('Failed to submit support request. Please try again.');
+          ErrorConfirmationMassage.show(
+            context,
+            'Failed to submit support request. Please try again.',
+          );
         }
       }
     } catch (e) {
       if (mounted) {
-        _showErrorSnackBar('Error: ${e.toString()}');
+        ErrorConfirmationMassage.show(
+          context,
+          'Error: ${e.toString()}',
+        );
       }
     } finally {
       if (mounted) {
@@ -69,15 +78,6 @@ class _ContactSupportPageState extends State<ContactSupportPage> {
         });
       }
     }
-  }
-
-  void _showErrorSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.red,
-      ),
-    );
   }
 
   void _onPriorityChanged(String priority) {
@@ -126,8 +126,6 @@ class _ContactSupportPageState extends State<ContactSupportPage> {
                 onPressed: _submitSupportRequest,
               ),
               const SizedBox(height: 16),
-
-
             ],
           ),
         ),

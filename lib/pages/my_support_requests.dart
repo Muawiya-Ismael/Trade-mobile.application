@@ -4,6 +4,7 @@ import '../models/support_model.dart';
 import '../widgets/contact_us/support_loading_state.dart';
 import '../widgets/contact_us/support_request_card.dart';
 import '../widgets/contact_us/support_request_detail.dart';
+import '../widgets/confirmation_messages/error_consfirmation_massage.dart';
 
 class MySupportRequestsPage extends StatefulWidget {
   const MySupportRequestsPage({super.key});
@@ -54,20 +55,28 @@ class _MySupportRequestsPageState extends State<MySupportRequestsPage> {
           }
 
           if (snapshot.hasError) {
-            return SupportErrorState(errorMessage: snapshot.error.toString());
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              ErrorConfirmationMassage.show(context, snapshot.error.toString());
+            });
+            return SupportEmptyState(onCreateRequest: _navigateToCreateRequest);
           }
 
           final requests = snapshot.data ?? [];
 
           if (requests.isEmpty) {
-            return SupportEmptyState(
-              onCreateRequest: _navigateToCreateRequest,
-            );
+            return SupportEmptyState(onCreateRequest: _navigateToCreateRequest);
           }
 
-          return _SupportRequestsList(
-            requests: requests,
-            onRequestTap: _showRequestDetails,
+          return ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: requests.length,
+            itemBuilder: (context, index) {
+              final request = requests[index];
+              return SupportRequestCard(
+                request: request,
+                onTap: () => _showRequestDetails(request),
+              );
+            },
           );
         },
       ),
@@ -75,27 +84,48 @@ class _MySupportRequestsPageState extends State<MySupportRequestsPage> {
   }
 }
 
-class _SupportRequestsList extends StatelessWidget {
-  final List<SupportRequest> requests;
-  final void Function(SupportRequest) onRequestTap;
+// Helper class for empty state - assuming this exists in your widgets
+class SupportEmptyState extends StatelessWidget {
+  final VoidCallback onCreateRequest;
 
-  const _SupportRequestsList({
-    required this.requests,
-    required this.onRequestTap,
-  });
+  const SupportEmptyState({
+    Key? key,
+    required this.onCreateRequest,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: requests.length,
-      itemBuilder: (context, index) {
-        final request = requests[index];
-        return SupportRequestCard(
-          request: request,
-          onTap: () => onRequestTap(request),
-        );
-      },
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.support_agent,
+            size: 64,
+            color: Colors.grey[400],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'No support requests yet',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: Colors.grey[600],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Create your first support request',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Colors.grey[500],
+            ),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: onCreateRequest,
+            icon: const Icon(Icons.add),
+            label: const Text('Create Request'),
+          ),
+        ],
+      ),
     );
   }
 }

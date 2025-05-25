@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:trade_app/controllers/favorites_page_controller.dart';
 import 'package:trade_app/controllers/trades_page_controller.dart';
+import 'package:trade_app/widgets/confirmation_messages/error_consfirmation_massage.dart';
+import 'package:trade_app/widgets/confirmation_messages/successful_confirmation_massage.dart';
 import 'package:trade_app/widgets/favorite_trade/empty_favorites_state.dart';
 import 'package:trade_app/widgets/favorite_trade/favorite_trade_card.dart';
 
@@ -21,80 +23,91 @@ class _FavoriteTradesPageContent extends StatefulWidget {
   const _FavoriteTradesPageContent();
 
   @override
-  State<_FavoriteTradesPageContent> createState() => _FavoriteTradesPageContentState();
+  State<_FavoriteTradesPageContent> createState() =>
+      _FavoriteTradesPageContentState();
 }
 
 class _FavoriteTradesPageContentState extends State<_FavoriteTradesPageContent> {
-  late final TradePageController _tradePageController;
+  late final TradePageController tradePageController;
 
   @override
   void initState() {
     super.initState();
-    _tradePageController = TradePageController('all');
+    tradePageController = TradePageController('all');
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          children: [
-            const Text('Favorite Trades'),
-            Consumer<FavoritesPageController>(
-              builder: (context, controller, child) {
-                return StreamBuilder<List<String>>(
-                  stream: controller.favoritesStream,
-                  builder: (context, snapshot) {
-                    final count = controller.favoriteTrades.length;
-                    return Text(
-                      '$count saved trade${count == 1 ? '' : 's'}',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withOpacity(0.7),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-          ],
-        ),
-        centerTitle: true,
-        elevation: 0,
-      ),
+      appBar: _buildAppBar(),
       body: Consumer<FavoritesPageController>(
         builder: (context, controller, child) {
-
-          if (controller.errorMessage != null) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(controller.errorMessage!),
-                  backgroundColor: theme.colorScheme.error,
-                ),
-              );
-            });
-          }
-
-          return Column(
-            children: [
-              if (!controller.isLoading && controller.favoriteTrades.isNotEmpty)
-                _buildTradeCounter(theme, controller),
-              Expanded(
-                child: RefreshIndicator(
-                  onRefresh: controller.loadFavoriteTrades,
-                  child: _buildContent(controller),
-                ),
-              ),
-            ],
-          );
+          _handleErrorDisplay(controller);
+          return _buildPageContent(controller);
         },
       ),
     );
   }
 
-  Widget _buildTradeCounter(ThemeData theme, FavoritesPageController controller) {
+  PreferredSizeWidget _buildAppBar() {
+    return AppBar(
+      title: _buildAppBarTitle(),
+      centerTitle: true,
+      elevation: 0,
+    );
+  }
+
+  Widget _buildAppBarTitle() {
+    return Column(
+      children: [
+        const Text('Favorite Trades'),
+        Consumer<FavoritesPageController>(
+          builder: (context, controller, child) {
+            final count = controller.favoriteTrades.length;
+            return Text(
+              '$count saved trade${count == 1 ? '' : 's'}',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withOpacity(0.7),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  void _handleErrorDisplay(FavoritesPageController controller) {
+    if (controller.errorMessage == null) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ErrorConfirmationMassage.show(context, controller.errorMessage!);
+      }
+    });
+  }
+
+  Widget _buildPageContent(FavoritesPageController controller) {
+    return Column(
+      children: [
+        if (!controller.isLoading && controller.favoriteTrades.isNotEmpty)
+          _buildTradeCounter(controller),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () => controller.loadFavoriteTrades(),
+            child: _buildMainContent(controller),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTradeCounter(FavoritesPageController controller) {
+    final theme = Theme.of(context);
+    final count = controller.favoriteTrades.length;
+
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -103,7 +116,6 @@ class _FavoriteTradesPageContentState extends State<_FavoriteTradesPageContent> 
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: theme.colorScheme.primary.withOpacity(0.2),
-          width: 1,
         ),
       ),
       child: Row(
@@ -115,7 +127,7 @@ class _FavoriteTradesPageContentState extends State<_FavoriteTradesPageContent> 
           ),
           const SizedBox(width: 12),
           Text(
-            'You have ${controller.favoriteTrades.length} favorite trades',
+            'You have $count favorite trade${count == 1 ? '' : 's'}',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurface,
               fontWeight: FontWeight.w500,
@@ -126,7 +138,7 @@ class _FavoriteTradesPageContentState extends State<_FavoriteTradesPageContent> 
     );
   }
 
-  Widget _buildContent(FavoritesPageController controller) {
+  Widget _buildMainContent(FavoritesPageController controller) {
     if (controller.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -138,20 +150,20 @@ class _FavoriteTradesPageContentState extends State<_FavoriteTradesPageContent> 
     return StreamBuilder<List<String>>(
       stream: controller.favoritesStream,
       builder: (context, snapshot) {
-        final favoriteTrades = controller.favoriteTrades
+        final filteredTrades = controller.favoriteTrades
             .where((trade) => snapshot.data?.contains(trade.id) ?? true)
             .toList();
 
         return ListView.separated(
           padding: const EdgeInsets.all(16),
-          itemCount: favoriteTrades.length,
+          itemCount: filteredTrades.length,
           separatorBuilder: (context, index) => const SizedBox(height: 16),
           itemBuilder: (context, index) {
-            final trade = favoriteTrades[index];
+            final trade = filteredTrades[index];
             return FavoriteTradeCard(
               trade: trade,
-              onRemove: () => _handleRemove(trade.id, context, controller),
-              tradePageController: _tradePageController,
+              onRemove: () => _handleTradeRemoval(trade.id, controller),
+              tradePageController: tradePageController,
             );
           },
         );
@@ -159,26 +171,19 @@ class _FavoriteTradesPageContentState extends State<_FavoriteTradesPageContent> 
     );
   }
 
-  Future<void> _handleRemove(String tradeId, BuildContext context, FavoritesPageController controller) async {
+  Future<void> _handleTradeRemoval(
+      String tradeId,
+      FavoritesPageController controller,
+      ) async {
     await controller.removeFromFavorites(tradeId);
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Removed from favorites'),
-        action: SnackBarAction(
-          label: 'UNDO',
-          onPressed: () {
-            _tradePageController.addToFavorites(tradeId);
-          },
-        ),
-      ),
-    );
+    if (mounted) {
+      SuccessfulConfirmationMassage.show(context, 'Removed from favorites');
+    }
   }
 
   @override
   void dispose() {
-    _tradePageController.dispose();
+    tradePageController.dispose();
     super.dispose();
   }
 }

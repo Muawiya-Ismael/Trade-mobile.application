@@ -39,8 +39,7 @@ class ProfileDataController {
 
       await _usersCollection.doc(uid).set(newUser.toMap());
     } catch (e) {
-      print('Error initializing user profile: $e');
-      rethrow;
+      throw Exception('Error initializing user profile: $e');
     }
   }
 
@@ -57,7 +56,7 @@ class ProfileDataController {
         return UserModel.fromMap(doc.data() as Map<String, dynamic>);
       }
     } catch (e) {
-      print('Error getting user profile: $e');
+      throw Exception('Error getting user profile: $e');
       return null;
     }
   }
@@ -71,8 +70,8 @@ class ProfileDataController {
 
       return true;
     } catch (e) {
-      print('Error updating user name: $e');
-      return false;
+      throw Exception('Error updating user name: $e');
+  
     }
   }
 
@@ -94,8 +93,8 @@ class ProfileDataController {
 
       return true;
     } catch (e) {
-      print('Error updating payment method: $e');
-      return false;
+      throw Exception('Error updating payment method: $e');
+
     }
   }
 
@@ -108,7 +107,7 @@ class ProfileDataController {
 
       return true;
     } catch (e) {
-      print('Error updating balance: $e');
+      throw Exception('Error updating balance: $e');
       return false;
     }
   }
@@ -125,8 +124,8 @@ class ProfileDataController {
 
       return await updateBalance(newBalance);
     } catch (e) {
-      print('Error adjusting balance: $e');
-      return false;
+      throw Exception('Error adjusting balance: $e');
+
     }
   }
 
@@ -141,8 +140,8 @@ class ProfileDataController {
 
       return true;
     } catch (e) {
-      print('Error deleting account: $e');
-      return false;
+      throw Exception('Error deleting account: $e');
+
     }
   }
 }
