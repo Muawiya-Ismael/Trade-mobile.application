@@ -9,4 +9,6 @@ abstract class TradeRepository {
   Future<List<TradeCardModel>> getMoreTradesByCategory(String categoryId);
   Future<List<TradeCardModel>> getTradesByStatus(TradeStatus status);
   Future<bool> finishTrade(String tradeId);
+  Future<List<TradeCardModel>> getTradesByCategoryAndName(String categoryId, String name);
+
 }

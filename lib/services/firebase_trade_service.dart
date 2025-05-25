@@ -252,5 +252,29 @@ class FirebaseTradeService implements TradeRepository {
     }
   }
 
+  @override
+  Future<List<TradeCardModel>> getTradesByCategoryAndName(String categoryId, String name) async {
+    try {
+      final querySnapshot = await _firestore
+          .collection('trades')
+          .where('categoryId', isEqualTo: categoryId)
+          .orderBy('date', descending: true)
+          .get();
+
+      final filtered = querySnapshot.docs.where((doc) {
+        final itemName = doc['tradeItems']['mainItem']['name'].toString().toLowerCase();
+        return itemName.contains(name.toLowerCase());
+      }).toList();
+
+      return filtered.map((doc) {
+        return TradeCardModel.fromJson({
+          ...doc.data() as Map<String, dynamic>,
+          'id': doc.id,
+        });
+      }).toList();
+    } catch (e) {
+      throw Exception('Failed to fetch category trades: $e');
+    }
+  }
 
 }

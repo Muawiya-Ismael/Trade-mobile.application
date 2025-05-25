@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:trade_app/controllers/trades_page_controller.dart';
 import 'package:trade_app/widgets/confirmation_messages/error_consfirmation_massage.dart';
 import 'package:trade_app/widgets/confirmation_messages/successful_confirmation_massage.dart';
+import '../models/trade_card_model.dart';
+import '../repositories/trade_repository.dart';
+import '../services/firebase_trade_service.dart';
+import '../widgets/in_category_appbar_widget.dart';
 import '../widgets/trade_card/trade_card.dart';
-import '../widgets/SingleCategoryAppbar.dart' as widgets;
 
 class TradesPage extends StatefulWidget {
   final String categoryId;
@@ -16,29 +19,12 @@ class TradesPage extends StatefulWidget {
 class _TradesPageState extends State<TradesPage> {
   late final TradePageController _controller;
   var scrollController = ScrollController();
-
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   _controller = TradePageController(widget.categoryId)
-  //     ..onStateChanged = _handleStateChanged
-  //     ..onError = _handleError
-  //     ..loadTrades();
-  //
-  //   scrollController.addListener(() {
-  //     if (scrollController.position.pixels >=
-  //         scrollController.position.maxScrollExtent) {
-  //       _controller.loadTrades();
-  //     }
-  //   });
-  // }
-  //
-  // @override
-  // void dispose() {
-  //   _controller.dispose();
-  //   super.dispose();
-  // }
-
+  final TradeRepository tradeRepository = FirebaseTradeService();
+  List<TradeCardModel> _filteredTrades = [];
+  bool _isLoading = false;
+  bool _searching = false;
+  String _currentQuery = '';
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
@@ -49,9 +35,33 @@ class _TradesPageState extends State<TradesPage> {
       ..loadTrades();
 
     scrollController.addListener(_handleScroll);
+    // _loadTrades('');
+  }
+
+  Future<void> _loadTrades(String query) async {
+    setState(() => _isLoading = true);
+    try {
+      List<TradeCardModel> trades;
+      // if (query.isEmpty) {
+      //   trades = await tradeRepository.getTradesByCategory(widget.categoryId);
+      // } else {
+      trades = await tradeRepository.getTradesByCategoryAndName(
+          widget.categoryId, query);
+      // }
+      setState(() {
+        _filteredTrades = trades;
+        _isLoading = false;
+        _buildBody();
+      });
+    } catch (e) {
+      setState(() => _isLoading = false);
+      ErrorConfirmationMassage.show(context, 'Failed to load trades: $e');
+    }
   }
 
   void _handleScroll() {
+    if (_currentQuery.isNotEmpty) return;
+
     final maxScroll = scrollController.position.maxScrollExtent;
     final currentScroll = scrollController.position.pixels;
 
@@ -60,10 +70,22 @@ class _TradesPageState extends State<TradesPage> {
     }
   }
 
+  void _filterTrades(String query) {
+    _searching = true;
+    _currentQuery = query;
+    _loadTrades(query);
+  }
+
+  List<TradeCardModel> get _visibleTrades {
+    if (_currentQuery.isEmpty) return _controller.trades;
+    return _filteredTrades;
+  }
+
   @override
   void dispose() {
     scrollController.removeListener(_handleScroll);
     _controller.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -80,20 +102,31 @@ class _TradesPageState extends State<TradesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: widgets.SearchBar(
-        categoryId: widget.categoryId,
-        suggestions: [],
-        onQueryChanged: (String) {},
-        onTradeCreated: () async {
-          _controller.setFlag = false;
-          await _controller.loadTrades();
-        },
-      ),
       body: SafeArea(
-        child: _buildBody(),
+        child: CustomScrollView(
+          slivers: [
+            InCategoryAppbarWidget(
+              controller: _searchController,
+              suggestions: _filteredTrades
+                  .map((c) => c.tradeItems.mainItem.name)
+                  .toSet()
+                  .toList(),
+              onQueryChanged: _filterTrades,
+              categoryId: widget.categoryId,
+              onTradeCreated: () async {
+                _controller.setFlag = false;
+                await _controller.loadTrades();
+              },
+            ),
+            SliverFillRemaining(
+              child: _buildBody(),
+            )
+          ],
+        ),
       ),
     );
   }
+
 
   Widget _buildBody() {
     if (_controller.isLoading) {
@@ -137,12 +170,12 @@ class _TradesPageState extends State<TradesPage> {
         crossAxisSpacing: 12,
         childAspectRatio: aspectRatio,
       ),
-      itemCount: _controller.trades.length,
+      itemCount:_searching?  _filteredTrades.length : _controller.trades.length,
       itemBuilder: (context, index) {
         return TradeCard(
-          tradeCardModel: _controller.trades[index],
+          tradeCardModel: _searching? _filteredTrades[index] : _controller.trades[index],
           onDelete: () => _handleDeleteTrade(index),
-          tradeId: _controller.trades[index].id,
+          tradeId: _searching? _filteredTrades[index].id :_controller.trades[index].id,
           tradePageController: _controller,
         );
       },
@@ -150,27 +183,37 @@ class _TradesPageState extends State<TradesPage> {
   }
 
   Future<void> _handleDeleteTrade(int index) async {
-    final trade = _controller.trades[index];
+    final trade = _visibleTrades[index];
     await _controller.deleteTrade(trade.id);
     _showSuccess('Trade deleted successfully');
   }
 
   Widget _buildListView() {
     return RefreshIndicator(
-      onRefresh: _controller.loadTrades,
-      child: ListView.builder(
+      // onRefresh: _controller.loadTrades;
+      onRefresh: () async {
+        _searchController.clear();
+        _filterTrades('');
+        _controller.loadTrades();
+      },
+      child:
+      ListView.builder(
         controller: scrollController,
         padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 8.0),
-        itemCount: _controller.trades.length,
+        // itemCount: _controller.trades.length,
+        itemCount:_searching?  _filteredTrades.length : _controller.trades.length,
         itemBuilder: (context, index) {
           return TradeCard(
-            tradeCardModel: _controller.trades[index],
+            tradeCardModel: _searching? _filteredTrades[index] : _controller.trades[index],
             onDelete: () => _handleDeleteTrade(index),
-            tradeId: _controller.trades[index].id,
+            tradeId: _searching? _filteredTrades[index].id :_controller.trades[index].id,
             tradePageController: _controller,
           );
         },
       ),
+
     );
   }
+
+
 }

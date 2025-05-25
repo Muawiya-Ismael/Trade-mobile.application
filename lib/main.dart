@@ -15,11 +15,11 @@ import 'package:trade_app/Pages/Home.dart';
 import 'package:trade_app/widgets/UserNavBar.dart';
 import 'Pages/my_trades.dart';
 import 'pages/logIn.dart';
-
+import '../controllers/notification_controller.dart';
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  
+  await FcmApi().initNotifications();
   runApp( MyApp());
 }
 
