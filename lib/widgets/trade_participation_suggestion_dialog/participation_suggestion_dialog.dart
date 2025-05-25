@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:trade_app/controllers/profile_data_controller.dart';
 import 'package:trade_app/widgets/confirmation_messages/error_consfirmation_massage.dart';
 import 'package:trade_app/widgets/confirmation_messages/successful_confirmation_massage.dart';
 import '../../controllers/participation_suggestion_dialog_controller.dart';
@@ -14,6 +15,7 @@ class ParticipationSuggestionDialog extends StatefulWidget {
   final String submitButtonText;
   final String tradeId;
   final TradePageController tradePageController;
+  final num? mortgaged;
 
   const ParticipationSuggestionDialog({
     super.key,
@@ -22,6 +24,7 @@ class ParticipationSuggestionDialog extends StatefulWidget {
     this.submitButtonText = "Submit Participation",
     required this.tradePageController,
     required this.tradeId,
+    this.mortgaged,
   });
 
   @override
@@ -30,6 +33,7 @@ class ParticipationSuggestionDialog extends StatefulWidget {
 
 class _ParticipationSuggestionDialogState extends State<ParticipationSuggestionDialog> {
   late final ParticipationSuggestionController _controller;
+  final ProfileDataController profileDataController = ProfileDataController();
   final ImagePicker _picker = ImagePicker();
   final _formKey = GlobalKey<FormState>();
   bool _isClicked = false;
@@ -56,6 +60,10 @@ class _ParticipationSuggestionDialogState extends State<ParticipationSuggestionD
           setState(() {});
           final newItem = _controller.createItem();
           final success =widget.isSuggestionMode ? await widget.tradePageController.suggestItem(await newItem, widget.tradeId):await widget.tradePageController.participateInTrade(await newItem, widget.tradeId);
+          if(widget.mortgaged != null){
+            profileDataController.adjustBalance(-widget.mortgaged!.toDouble());
+          }
+
           if (success) {
             Navigator.pop(context, true);
             SuccessfulConfirmationMassage.show(context, widget.isSuggestionMode ? "Trade suggestion submitted successfully" : "Participation submitted successfully",);

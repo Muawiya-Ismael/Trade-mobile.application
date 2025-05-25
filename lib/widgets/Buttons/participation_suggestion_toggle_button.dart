@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:trade_app/widgets/confirmation_messages/error_consfirmation_massage.dart';
 import 'package:trade_app/widgets/confirmation_messages/successful_confirmation_massage.dart';
 import 'package:trade_app/widgets/trade_participation_suggestion_dialog/participation_suggestion_dialog.dart';
+import '../../controllers/profile_data_controller.dart';
 import '../../controllers/trades_page_controller.dart';
 import '../../models/item_model.dart';
 import 'icon_toggle_button.dart';
@@ -14,6 +15,8 @@ class ParticipationSuggestionToggleButton extends StatefulWidget {
   final bool isSuggestionMode;
   final String tradeId;
   final TradePageController tradePageController;
+  final num? mortgaged;
+
 
   const ParticipationSuggestionToggleButton({
     super.key,
@@ -24,6 +27,7 @@ class ParticipationSuggestionToggleButton extends StatefulWidget {
     this.isSuggestionMode = false,
     required this.tradeId,
     required this.tradePageController,
+    this.mortgaged,
   });
 
   @override
@@ -31,6 +35,8 @@ class ParticipationSuggestionToggleButton extends StatefulWidget {
 }
 
 class _ParticipationSuggestionToggleButtonState extends State<ParticipationSuggestionToggleButton> {
+  final ProfileDataController profileDataController = ProfileDataController();
+
   bool _isActive = false;
   bool _isCheckingParticipation = false;
 
@@ -88,6 +94,9 @@ class _ParticipationSuggestionToggleButtonState extends State<ParticipationSugge
             TextButton(
               onPressed: () async {
                 Navigator.of(context).pop(true);
+                if(widget.mortgaged != null){
+                  profileDataController.adjustBalance(widget.mortgaged!.toDouble());
+                }
                 await _performWithdrawal();
                 // try {
                 //   Navigator.pop(context, true);
@@ -120,6 +129,7 @@ class _ParticipationSuggestionToggleButtonState extends State<ParticipationSugge
         submitButtonText: widget.isSuggestionMode ? "Suggest Item" : "Participate",
         tradeId:widget.tradeId,
         tradePageController: widget.tradePageController,
+        mortgaged: widget.mortgaged,
       ),
     ) ?? false;
 

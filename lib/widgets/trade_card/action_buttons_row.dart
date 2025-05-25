@@ -9,11 +9,13 @@ class ActionButtonsRow extends StatefulWidget {
   final List<TradeItemModel> items;
   final String tradeId;
   final TradePageController tradePageController;
+  final num mortgaged;
   const ActionButtonsRow({
     super.key,
     required this.items,
     required this.tradePageController,
-    required this.tradeId
+    required this.tradeId,
+    required this.mortgaged,
   });
 
   @override
@@ -115,6 +117,7 @@ class _ActionButtonsRowState extends State<ActionButtonsRow> {
           isSuggestionMode: true,
           tradeId: widget.tradeId,
           tradePageController: widget.tradePageController,
+          mortgaged: widget.mortgaged,
         );
 
 
@@ -126,6 +129,7 @@ class _ActionButtonsRowState extends State<ActionButtonsRow> {
           isSuggestionMode: false,
           tradeId: widget.tradeId,
           tradePageController: widget.tradePageController,
+          mortgaged: widget.mortgaged,
         );
 
         // Action buttons group

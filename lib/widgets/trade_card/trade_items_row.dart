@@ -16,7 +16,8 @@ class TradeItemsRow extends StatelessWidget {
   final List<TradeItemModel> participatedItems;
   final String tradeId;
   final TradePageController tradePageController;
-  const TradeItemsRow({super.key, this.isCreatedByCurrentUser = false, required this.mainItem, required this.optionItems, required this.participatedItems, required this.tradeId,required this.tradePageController});
+  final num mortgaged;
+  const TradeItemsRow({super.key, this.isCreatedByCurrentUser = false, required this.mainItem, required this.optionItems, required this.participatedItems, required this.tradeId,required this.tradePageController, required this.mortgaged});
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +48,7 @@ class TradeItemsRow extends StatelessWidget {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => TradeParticipatedItemsPage(items: participatedItems, tradeId: tradeId, tradePageController: tradePageController),
+                              builder: (context) => TradeParticipatedItemsPage(items: participatedItems, tradeId: tradeId, tradePageController: tradePageController, mortgaged: mortgaged,),
                             ),
                           );
                         }
@@ -64,7 +65,7 @@ class TradeItemsRow extends StatelessWidget {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => TradeParticipatedItemsPage(items: participatedItems, tradeId: tradeId, tradePageController: tradePageController),
+                              builder: (context) => TradeParticipatedItemsPage(items: participatedItems, tradeId: tradeId, tradePageController: tradePageController, mortgaged: mortgaged,),
                             ),
                           );
                         }

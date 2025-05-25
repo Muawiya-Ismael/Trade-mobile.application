@@ -57,7 +57,6 @@ class ProfileDataController {
       }
     } catch (e) {
       throw Exception('Error getting user profile: $e');
-      return null;
     }
   }
 
@@ -108,7 +107,6 @@ class ProfileDataController {
       return true;
     } catch (e) {
       throw Exception('Error updating balance: $e');
-      return false;
     }
   }
 
@@ -126,6 +124,17 @@ class ProfileDataController {
     } catch (e) {
       throw Exception('Error adjusting balance: $e');
 
+    }
+  }
+
+  Future<num> getBalance()async{
+    try{
+      UserModel? user = await getUserProfile();
+      if (user == null) throw Exception('there is no user profile while getting trade balance');
+      num balance = user.balance ;
+      return balance;
+    }catch(e){
+      throw Exception('Error while getting trade balance: $e');
     }
   }
 

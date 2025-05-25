@@ -38,6 +38,7 @@ class TradeCard extends StatelessWidget {
               participatedItems: tradeCardModel.tradeItems.participatedItems,
               tradeId:tradeId,
               tradePageController: tradePageController,
+              mortgaged: tradeCardModel.mortgaged,
             ),
 
             const SizedBox(height: 16),
@@ -59,6 +60,8 @@ class TradeCard extends StatelessWidget {
                 items: tradeCardModel.tradeItems.optionItems,
                 tradeId: tradeId,
                 tradePageController: tradePageController,
+                mortgaged : tradeCardModel.mortgaged,
+
               ),
           ],
         ),
