@@ -1,76 +1,70 @@
 import 'package:flutter/material.dart';
-import '../widgets/SearchBar.dart' as widgets;
-import 'package:cloud_firestore/cloud_firestore.dart';
-import '../widgets/CategoryCard.dart';
+import 'package:trade_app/controllers/category_cards_controller.dart';
+import 'package:trade_app/widgets/category_cards_widget.dart';
+import 'package:trade_app/widgets/search_bar_widget.dart';
 
 class Home extends StatefulWidget {
-  const Home({super.key});
-
   @override
-  State<Home> createState() => _HomeState();
+  _HomeState createState() => _HomeState();
 }
 
 class _HomeState extends State<Home> {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final ScrollController _scrollController = ScrollController();
+  final CategoryCardController _categoryCardController =
+  CategoryCardController();
   List<Map<String, dynamic>> _allCategories = [];
-  String _query = '';
+  List<Map<String, dynamic>> _filteredCategories = [];
+
+  void loadCategories() async {
+    final categories = await _categoryCardController.getAll();
+    setState(() {
+      _allCategories = categories;
+      _filteredCategories = categories;
+    });
+  }
+
+  void _filterCategories(String query) {
+    final filtered =
+    _allCategories.where((category) {
+      final title = category['title'].toString().toLowerCase();
+      return title.contains(query.toLowerCase());
+    }).toList();
+
+    setState(() {
+      _filteredCategories = filtered;
+    });
+  }
 
   @override
   void initState() {
     super.initState();
     loadCategories();
-  }
-
-  Future<void> loadCategories() async {
-    final snapshot = await _firestore.collection("Categories").get();
-    setState(() {
-      _allCategories = snapshot.docs.map((doc) => doc.data()).toList();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollController.jumpTo(300);
     });
   }
 
   @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final filteredCategories = _query.isEmpty
-        ? _allCategories
-        : _allCategories
-        .where((cat) =>
-        (cat['title'] ?? '')
-            .toString()
-            .toLowerCase()
-            .contains(_query.toLowerCase()))
-        .toList();
-
-    final categoryTitles = _allCategories
-        .map((cat) => cat['title']?.toString() ?? '')
-        .toList();
-
     return Scaffold(
-      appBar: widgets.SearchBar(
-        suggestions: categoryTitles,
-        onQueryChanged: (q) => setState(() => _query = q),
-      ),
-      body: _allCategories.isEmpty
-          ? const Center(child: CircularProgressIndicator())
-          : filteredCategories.isEmpty
-          ? const Center(child: Text('No matching categories.'))
-          : GridView.builder(
-        padding: const EdgeInsets.all(12),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 2,
-          mainAxisSpacing: 2,
-          childAspectRatio: 1,
-        ),
-        itemCount: filteredCategories.length,
-        itemBuilder: (context, index) {
-          final category = filteredCategories[index];
-          final title = category['title'] ?? 'No Title';
-          final bgImage = category['bgImage'] ?? '';
-          final href = category['href'] ?? '/home';
-
-          return CategoryCard(title: title, bgImage: bgImage, href: href);
-        },
+      body: CustomScrollView(
+        controller: _scrollController,
+        slivers: [
+          SearchBarWidget(
+            allCategories: _allCategories,
+            suggestions: _allCategories.map((c) => c['title'].toString()).toList(),
+            onQueryChanged: _filterCategories,
+          ),
+          CategoryCards(allCategories: _filteredCategories),
+        ],
       ),
     );
   }
+
 }

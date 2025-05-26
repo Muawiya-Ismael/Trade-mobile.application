@@ -6,20 +6,19 @@ import 'package:google_sign_in/google_sign_in.dart';
 class AuthController {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn();
+  static final AuthController _instance = AuthController._internal();
 
+  AuthController._internal();
+
+  factory AuthController() => _instance;
   static const String _userLoggedInKey = 'user_logged_in';
 
-  // Get the currently logged in user (or null if no user is logged in)
   User? get currentUser => _auth.currentUser;
 
-  // Check if a user is logged in
   bool get isLoggedIn => _auth.currentUser != null;
 
-  // Check authentication state on app start
   Future<bool> checkAuthState() async {
-    // First, check if there's a current user from Firebase
     if (isLoggedIn) {
-      // Then verify email if needed
       if (await isEmailVerified()) {
         return true;
       }
@@ -54,7 +53,6 @@ class AuthController {
         password: password,
       );
 
-      // If login is successful, store the login state
       if (credential.user != null) {
         await _setLoggedIn(true);
       }
@@ -97,13 +95,11 @@ class AuthController {
     }
   }
 
-  // Private helper to store login state in SharedPreferences
   Future<void> _setLoggedIn(bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_userLoggedInKey, value);
   }
 
-  // Check if user was previously logged in
   Future<bool> wasLoggedIn() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_userLoggedInKey) ?? false;

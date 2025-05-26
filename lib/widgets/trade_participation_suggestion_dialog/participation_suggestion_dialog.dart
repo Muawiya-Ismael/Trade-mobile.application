@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:trade_app/controllers/profile_data_controller.dart';
+import 'package:trade_app/widgets/confirmation_messages/error_consfirmation_massage.dart';
+import 'package:trade_app/widgets/confirmation_messages/successful_confirmation_massage.dart';
 import '../../controllers/participation_suggestion_dialog_controller.dart';
+import '../../controllers/trades_page_controller.dart';
 import '../../models/item_model.dart';
 import 'package:image_picker/image_picker.dart';
 import 'image_picker_section.dart';
@@ -9,12 +13,18 @@ class ParticipationSuggestionDialog extends StatefulWidget {
   final List<TradeItemModel> items;
   final bool isSuggestionMode;
   final String submitButtonText;
+  final String tradeId;
+  final TradePageController tradePageController;
+  final num? mortgaged;
 
   const ParticipationSuggestionDialog({
     super.key,
     required this.items,
     this.isSuggestionMode = false,
     this.submitButtonText = "Submit Participation",
+    required this.tradePageController,
+    required this.tradeId,
+    this.mortgaged,
   });
 
   @override
@@ -23,8 +33,10 @@ class ParticipationSuggestionDialog extends StatefulWidget {
 
 class _ParticipationSuggestionDialogState extends State<ParticipationSuggestionDialog> {
   late final ParticipationSuggestionController _controller;
+  final ProfileDataController profileDataController = ProfileDataController();
   final ImagePicker _picker = ImagePicker();
   final _formKey = GlobalKey<FormState>();
+  bool _isClicked = false;
 
   @override
   void initState() {
@@ -41,12 +53,32 @@ class _ParticipationSuggestionDialogState extends State<ParticipationSuggestionD
     super.dispose();
   }
 
-  void _submit() {
-    if (_controller.validate()) {
-      Navigator.pop(context, true);
-    } else {
-      setState(() {}); // Trigger rebuild to show errors
-    }
+  void _submit() async{
+      if (_controller.validate()) {
+        try {
+          _isClicked = true;
+          setState(() {});
+          final newItem = _controller.createItem();
+          final success =widget.isSuggestionMode ? await widget.tradePageController.suggestItem(await newItem, widget.tradeId):await widget.tradePageController.participateInTrade(await newItem, widget.tradeId);
+          if(widget.mortgaged != null){
+            profileDataController.adjustBalance(-widget.mortgaged!.toDouble());
+          }
+
+          if (success) {
+            Navigator.pop(context, true);
+            SuccessfulConfirmationMassage.show(context, widget.isSuggestionMode ? "Trade suggestion submitted successfully" : "Participation submitted successfully",);
+          }
+        } catch (e) {
+          ErrorConfirmationMassage.show(
+            context, widget.isSuggestionMode ? "Failed to submit participation: ${e.toString()}" : "Failed to suggest item: ${e.toString()}",
+          );
+        }
+        finally {
+          _isClicked = false;
+        }
+      } else {
+        setState(() {});
+      }
   }
 
   @override
@@ -119,7 +151,17 @@ class _ParticipationSuggestionDialogState extends State<ParticipationSuggestionD
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
-                  child: Text(widget.submitButtonText),
+                  child:_isClicked
+                      ? const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 3,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                  )
+                      : Text(widget.submitButtonText),
+
                 ),
               ],
             ),

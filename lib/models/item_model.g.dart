@@ -8,6 +8,7 @@ part of 'item_model.dart';
 
 TradeItemModel _$TradeItemModelFromJson(Map<String, dynamic> json) =>
     TradeItemModel(
+      uid: json['uid'] as String,
       name: json['name'] as String,
       description: json['description'] as String,
       images:
@@ -16,6 +17,7 @@ TradeItemModel _$TradeItemModelFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$TradeItemModelToJson(TradeItemModel instance) =>
     <String, dynamic>{
+      'uid': instance.uid,
       'name': instance.name,
       'description': instance.description,
       'images': instance.images,

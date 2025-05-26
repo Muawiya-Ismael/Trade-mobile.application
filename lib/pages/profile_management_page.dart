@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 import '../controllers/auth.dart';
 import '../controllers/profile_data_controller.dart';
 import '../models/user.dart';
-
-//widgets
+import '../widgets/confirmation_messages/error_consfirmation_massage.dart';
+import '../widgets/confirmation_messages/successful_confirmation_massage.dart';
+import '../widgets/exceptions/account_deletion_exception.dart';
+import '../widgets/exceptions/profile_update_exception.dart';
 import '../widgets/profile_widgets/account_Info.dart';
 import '../widgets/profile_widgets/action_buttons.dart';
 import '../widgets/profile_widgets/card_expiry_input.dart';
@@ -14,12 +16,14 @@ import '../widgets/profile_widgets/payment_card.dart';
 
 
 
-Future<void> _handleLogout(BuildContext context) async {
-  final authController = AuthController();
-  await authController.signOut();
-  Navigator.pushReplacementNamed(context, '/login');
-}
 
+class ProfileConstants {
+  static const int cardNumberMinLength = 13;
+  static const int cardNumberMaxLength = 16;
+  static const int cvvLength = 3;
+  static const int expiryMaxLength = 5;
+  static const String deleteConfirmationText = 'delete';
+}
 
 class ProfileManagementPage extends StatefulWidget {
   const ProfileManagementPage({super.key});
@@ -31,35 +35,53 @@ class ProfileManagementPage extends StatefulWidget {
 class _ProfileManagementPageState extends State<ProfileManagementPage> {
   final ProfileDataController _profileController = ProfileDataController();
   final AuthController _authController = AuthController();
+
   UserModel? _userProfile;
   bool _isLoading = true;
+  String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
     _loadUserProfile();
   }
+
   Future<void> _loadUserProfile() async {
+    if (!mounted) return;
+
     setState(() {
       _isLoading = true;
+      _errorMessage = null;
     });
 
     try {
       final profile = await _profileController.getUserProfile();
+      if (!mounted) return;
+
       setState(() {
         _userProfile = profile;
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
+
+      final errorMessage = 'Failed to load profile: ${e.toString()}';
       setState(() {
         _isLoading = false;
+        _errorMessage = errorMessage;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Failed to load profile. Please try again.'),
-          backgroundColor: Colors.red,
-        ),
-      );
+
+      _showErrorSnackBar(errorMessage);
+    }
+  }
+
+  Future<void> _handleLogout() async {
+    try {
+      await _authController.signOut();
+      if (!mounted) return;
+      Navigator.pushReplacementNamed(context, '/login');
+    } catch (e) {
+      _showErrorSnackBar('Logout failed: ${e.toString()}');
     }
   }
 
@@ -67,457 +89,545 @@ class _ProfileManagementPageState extends State<ProfileManagementPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    if (_isLoading) {
-      return Scaffold(
-        backgroundColor: theme.colorScheme.background,
-        appBar: AppBar(
-          title: Text('My Account', style: theme.textTheme.titleLarge),
-          centerTitle: true,
-          elevation: 0,
-          backgroundColor: theme.colorScheme.surface,
-          foregroundColor: theme.colorScheme.onSurface,
-        ),
-        body: const Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
-    }
-
-    if (_userProfile == null) {
-      return Scaffold(
-        backgroundColor: theme.colorScheme.background,
-        appBar: AppBar(
-          title: Text('My Account', style: theme.textTheme.titleLarge),
-          centerTitle: true,
-          elevation: 0,
-          backgroundColor: theme.colorScheme.surface,
-          foregroundColor: theme.colorScheme.onSurface,
-        ),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                'Failed to load profile',
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: _loadUserProfile,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: theme.colorScheme.primary,
-                  foregroundColor: theme.colorScheme.onPrimary,
-                ),
-                child: const Text('Retry'),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
     return Scaffold(
-      backgroundColor: theme.colorScheme.background,
-      appBar: AppBar(
-        title: Text('My Account', style: theme.textTheme.titleLarge),
-        centerTitle: true,
-        elevation: 0,
-        backgroundColor: theme.colorScheme.surface,
-        foregroundColor: theme.colorScheme.onSurface,
+      backgroundColor: theme.colorScheme.surface,
+      appBar: _buildAppBar(theme),
+      body: _buildBody(theme),
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar(ThemeData theme) {
+    return AppBar(
+      title: Text('My Account', style: theme.textTheme.titleLarge),
+      centerTitle: true,
+      elevation: 0,
+      backgroundColor: theme.colorScheme.surface,
+      foregroundColor: theme.colorScheme.onSurface,
+    );
+  }
+
+  Widget _buildBody(ThemeData theme) {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_userProfile == null || _errorMessage != null) {
+      return _buildErrorView(theme);
+    }
+
+    return _buildProfileView();
+  }
+
+  Widget _buildErrorView(ThemeData theme) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 64,
+            color: theme.colorScheme.error,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            _errorMessage ?? 'Failed to load profile',
+            style: theme.textTheme.titleMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: _loadUserProfile,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: theme.colorScheme.onPrimary,
+            ),
+            child: const Text('Retry'),
+          ),
+        ],
       ),
-      body: RefreshIndicator(
-        onRefresh: _loadUserProfile,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            ProfileHeader(name: _userProfile!.name, email: _userProfile!.email),
-            const SizedBox(height: 24),
-            SectionTitle('Account Information'),
+    );
+  }
+
+  Widget _buildProfileView() {
+    return RefreshIndicator(
+      onRefresh: _loadUserProfile,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          ProfileHeader(
+              name: _userProfile!.name,
+              email: _userProfile!.email
+          ),
+          const SizedBox(height: 24),
+          _buildSection(
+            'Account Information',
             AccountInfoCard(
               name: _userProfile!.name,
               email: _userProfile!.email,
               onEdit: _showEditDialog,
             ),
-            const SizedBox(height: 24),
-            SectionTitle('Payment Methods'),
+          ),
+          const SizedBox(height: 24),
+          _buildSection(
+            'Payment Methods',
             PaymentCard(
               cardNumber: _userProfile!.cardNumber,
               cardExpiry: _userProfile!.cardExpiry,
               balance: _userProfile!.balance,
               onEdit: _showCardEditDialog,
             ),
-            const SizedBox(height: 24),
-            SectionTitle('Help & Support'),
+          ),
+          const SizedBox(height: 24),
+          _buildSection(
+            'Help & Support',
             HelpCard(onCloseAccount: _startCloseAccountFlow),
-            const SizedBox(height: 24),
-            ActionButtons(onLogout: (context) => _handleLogout(context)),
-          ],
-        ),
+          ),
+          const SizedBox(height: 24),
+          ActionButtons(onLogout: (_) => _handleLogout()),
+        ],
       ),
     );
   }
 
-  void _showEditDialog(BuildContext context, String field) async {
-    final controller = TextEditingController(
-      text: field == 'Name' ? _userProfile?.name : '',
+  Widget _buildSection(String title, Widget child) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionTitle(title),
+        child,
+      ],
     );
-    final theme = Theme.of(context);
+  }
 
+  Future<void> _showEditDialog(BuildContext context, String field) async {
     if (field == 'Password') {
-      //Navigator.pushNamed(context, '/reset-password');
       Navigator.pushNamed(context, "/change_password");
       return;
     }
 
-    await showDialog(
+    final controller = TextEditingController(
+      text: field == 'Name' ? _userProfile?.name : '',
+    );
+
+    final result = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
-        title: Text('Edit $field', style: theme.textTheme.titleMedium),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        content: TextField(
-          controller: controller,
-          decoration: InputDecoration(
-            hintText: 'Enter new $field',
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-            filled: true,
-            fillColor: theme.colorScheme.surface,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            style: TextButton.styleFrom(
-              foregroundColor: theme.colorScheme.primary,
-            ),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              if (field == 'Name' && controller.text.isNotEmpty) {
-                final result = await _profileController.updateUserName(controller.text);
-                if (result) {
-                  _loadUserProfile();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Name updated successfully'),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Failed to update name'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                }
-              }
-              Navigator.pop(context);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: theme.colorScheme.primary,
-              foregroundColor: theme.colorScheme.onPrimary,
-            ),
-            child: const Text('Save'),
-          ),
-        ],
+      builder: (_) => _EditDialog(
+        field: field,
+        controller: controller,
       ),
     );
+
+    if (result == true && field == 'Name' && controller.text.isNotEmpty) {
+      await _updateUserName(controller.text);
+    }
   }
 
-  void _showCardEditDialog(BuildContext context) async {
+  Future<void> _updateUserName(String newName) async {
+    try {
+      final success = await _profileController.updateUserName(newName);
+      if (!success) {
+        throw ProfileUpdateException('Server returned failure status');
+      }
+
+      await _loadUserProfile();
+      _showSuccessSnackBar('Name updated successfully');
+    } catch (e) {
+      _showErrorSnackBar('Failed to update name: ${e.toString()}');
+    }
+  }
+
+  Future<void> _showCardEditDialog(BuildContext context) async {
     final cardCtrl = TextEditingController();
     final expiryCtrl = TextEditingController(text: _userProfile?.cardExpiry);
     final cvvCtrl = TextEditingController();
-    final theme = Theme.of(context);
 
-    await showDialog(
+    final result = await showDialog<Map<String, String>>(
       context: context,
-      builder: (_) => AlertDialog(
-        title: Text('Edit Payment Method', style: theme.textTheme.titleMedium),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: cardCtrl,
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(16),
-              ],
-              decoration: InputDecoration(
-                labelText: 'Card Number',
-                border: const OutlineInputBorder(),
-                labelStyle: theme.textTheme.bodyMedium,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: expiryCtrl,
-                    decoration: InputDecoration(
-                      labelText: 'Expiry',
-                      hintText: 'MM/YY',
-                      border: const OutlineInputBorder(),
-                      labelStyle: theme.textTheme.bodyMedium,
-                    ),
-                    keyboardType: TextInputType.datetime,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9/]')),
-                      LengthLimitingTextInputFormatter(5),
-                      CardExpiryInputFormatter(),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextField(
-                    controller: cvvCtrl,
-                    decoration: InputDecoration(
-                      labelText: 'CVV',
-                      hintText: '123',
-                      border: const OutlineInputBorder(),
-                      labelStyle: theme.textTheme.bodyMedium,
-                    ),
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                      LengthLimitingTextInputFormatter(3),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            style: TextButton.styleFrom(
-              foregroundColor: theme.colorScheme.primary,
-            ),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              if (cardCtrl.text.length >= 13 &&
-                  expiryCtrl.text.isNotEmpty &&
-                  cvvCtrl.text.length == 3) {
-                final result = await _profileController.updatePaymentMethod(
-                  cardNumber: cardCtrl.text,
-                  cardExpiry: expiryCtrl.text,
-                  cvv: cvvCtrl.text,
-                );
-
-                if (result) {
-                  _loadUserProfile();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Payment method updated successfully'),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Failed to update payment method'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                }
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Please enter valid card details'),
-                    backgroundColor: Colors.orange,
-                  ),
-                );
-              }
-              Navigator.pop(context);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: theme.colorScheme.primary,
-              foregroundColor: theme.colorScheme.onPrimary,
-            ), child: null,
-          ),
-        ],
+      builder: (_) => _CardEditDialog(
+        cardController: cardCtrl,
+        expiryController: expiryCtrl,
+        cvvController: cvvCtrl,
       ),
     );
+
+    if (result != null) {
+      await _updatePaymentMethod(result);
+    }
   }
 
-  void _startCloseAccountFlow(BuildContext context) {
-    final theme = Theme.of(context);
+  Future<void> _updatePaymentMethod(Map<String, String> cardData) async {
+    try {
+      if (!_isValidCardData(cardData)) {
+        throw ProfileUpdateException('Invalid card details provided');
+      }
 
-    // First check if user is logged in
-    if (!_authController.isLoggedIn) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('You must be logged in to delete your account'),
-          backgroundColor: Colors.red,
-        ),
+      final success = await _profileController.updatePaymentMethod(
+        cardNumber: cardData['cardNumber']!,
+        cardExpiry: cardData['expiry']!,
+        cvv: cardData['cvv']!,
       );
+
+      if (!success) {
+        throw ProfileUpdateException('Server returned failure status');
+      }
+
+      await _loadUserProfile();
+      _showSuccessSnackBar('Payment method updated successfully');
+    } catch (e) {
+      _showErrorSnackBar('Failed to update payment method: ${e.toString()}');
+    }
+  }
+
+  bool _isValidCardData(Map<String, String> cardData) {
+    final cardNumber = cardData['cardNumber'] ?? '';
+    final expiry = cardData['expiry'] ?? '';
+    final cvv = cardData['cvv'] ?? '';
+
+    return cardNumber.length >= ProfileConstants.cardNumberMinLength &&
+        cardNumber.length <= ProfileConstants.cardNumberMaxLength &&
+        expiry.isNotEmpty &&
+        cvv.length == ProfileConstants.cvvLength;
+  }
+
+  Future<void> _startCloseAccountFlow(BuildContext context) async {
+    if (!_authController.isLoggedIn) {
+      _showErrorSnackBar('You must be logged in to delete your account');
       return;
     }
 
-    showDialog(
+    final confirmed = await _showDeleteConfirmationDialog();
+    if (confirmed == true) {
+      final finalConfirmed = await _showFinalConfirmationDialog();
+      if (finalConfirmed == true) {
+        await _processAccountDeletion();
+      }
+    }
+  }
+
+  Future<bool?> _showDeleteConfirmationDialog() {
+    return showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
-        title: Text('Delete Account?', style: theme.textTheme.titleMedium),
-        content: Text(
-          'This action cannot be undone. All your data will be permanently removed.',
-          style: theme.textTheme.bodyMedium,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            style: TextButton.styleFrom(
-              foregroundColor: theme.colorScheme.primary,
-            ),
-            child: const Text('Cancel'),
+      builder: (_) => const _DeleteConfirmationDialog(),
+    );
+  }
+
+  Future<bool?> _showFinalConfirmationDialog() {
+    return showDialog<bool>(
+      context: context,
+      builder: (_) => const _FinalConfirmationDialog(),
+    );
+  }
+
+  Future<void> _processAccountDeletion() async {
+    try {
+      if (!_authController.isLoggedIn) {
+        throw AccountDeletionException('User must be logged in');
+      }
+
+      _showInfoSnackBar('Account deletion in progress...');
+
+      final success = await _profileController.deleteUserAccount();
+      if (!success) {
+        throw AccountDeletionException('Server returned failure status');
+      }
+
+      _showSuccessSnackBar('Account successfully deleted');
+
+      if (!mounted) return;
+      Navigator.pushReplacementNamed(context, '/login');
+    } catch (e) {
+      _showErrorSnackBar('Failed to delete account: ${e.toString()}');
+    }
+  }
+
+  void _showSuccessSnackBar(String message) {
+    if (!mounted) return;
+    SuccessfulConfirmationMassage.show(context, message);
+  }
+
+  void _showErrorSnackBar(String message) {
+    if (!mounted) return;
+    ErrorConfirmationMassage.show(context, message);
+  }
+
+
+  void _showInfoSnackBar(String message) {
+
+    SuccessfulConfirmationMassage.show(context, message);
+  }
+
+
+}
+
+
+
+class _EditDialog extends StatelessWidget {
+  final String field;
+  final TextEditingController controller;
+
+  const _EditDialog({
+    required this.field,
+    required this.controller,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return AlertDialog(
+      title: Text('Edit $field', style: theme.textTheme.titleMedium),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      content: TextField(
+        controller: controller,
+        decoration: InputDecoration(
+          hintText: 'Enter new $field',
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
           ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _confirmCloseAccount(context);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: theme.colorScheme.error,
-              foregroundColor: theme.colorScheme.onError,
+          filled: true,
+          fillColor: theme.colorScheme.surface,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          style: TextButton.styleFrom(
+            foregroundColor: theme.colorScheme.primary,
+          ),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.pop(context, true),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: theme.colorScheme.primary,
+            foregroundColor: theme.colorScheme.onPrimary,
+          ),
+          child: const Text('Save'),
+        ),
+      ],
+    );
+  }
+}
+
+class _CardEditDialog extends StatelessWidget {
+  final TextEditingController cardController;
+  final TextEditingController expiryController;
+  final TextEditingController cvvController;
+
+  const _CardEditDialog({
+    required this.cardController,
+    required this.expiryController,
+    required this.cvvController,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return AlertDialog(
+      title: Text('Edit Payment Method', style: theme.textTheme.titleMedium),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: cardController,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(ProfileConstants.cardNumberMaxLength),
+            ],
+            decoration: InputDecoration(
+              labelText: 'Card Number',
+              border: const OutlineInputBorder(),
+              labelStyle: theme.textTheme.bodyMedium,
             ),
-            child: const Text('Continue'),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: expiryController,
+                  decoration: InputDecoration(
+                    labelText: 'Expiry',
+                    hintText: 'MM/YY',
+                    border: const OutlineInputBorder(),
+                    labelStyle: theme.textTheme.bodyMedium,
+                  ),
+                  keyboardType: TextInputType.datetime,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9/]')),
+                    LengthLimitingTextInputFormatter(ProfileConstants.expiryMaxLength),
+                    CardExpiryInputFormatter(),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  controller: cvvController,
+                  decoration: InputDecoration(
+                    labelText: 'CVV',
+                    hintText: '123',
+                    border: const OutlineInputBorder(),
+                    labelStyle: theme.textTheme.bodyMedium,
+                  ),
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(ProfileConstants.cvvLength),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
-    );
-  }
-
-  void _confirmCloseAccount(BuildContext context) {
-    final theme = Theme.of(context);
-    final controller = TextEditingController();
-    bool confirmButtonEnabled = false;
-
-    showDialog(
-      context: context,
-      builder: (_) => StatefulBuilder(
-          builder: (context, setState) {
-            return AlertDialog(
-              title: Text('Final Confirmation', style: theme.textTheme.titleMedium),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Please type "delete" to confirm account deletion.',
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: controller,
-                    onChanged: (val) {
-                      setState(() {
-                        confirmButtonEnabled = val.toLowerCase() == 'delete';
-                      });
-                    },
-                    decoration: InputDecoration(
-                      hintText: 'Type delete here',
-                      border: const OutlineInputBorder(),
-                      hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurface.withOpacity(0.6),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: TextButton.styleFrom(
-                    foregroundColor: theme.colorScheme.primary,
-                  ),
-                  child: const Text('Cancel'),
-                ),
-                ElevatedButton(
-                  onPressed: confirmButtonEnabled
-                      ? () => _processAccountDeletion(context)
-                      : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: theme.colorScheme.error,
-                    foregroundColor: theme.colorScheme.onError,
-                    disabledBackgroundColor: theme.colorScheme.error.withOpacity(0.5),
-                    disabledForegroundColor: theme.colorScheme.onError.withOpacity(0.5),
-                  ),
-                  child: const Text('Confirm Deletion'),
-                ),
-              ],
-            );
-          }
-      ),
-    );
-  }
-
-  void _processAccountDeletion(BuildContext context) async {
-    final theme = Theme.of(context);
-
-    Navigator.pop(context);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Account deletion in progress...'),
-        backgroundColor: theme.colorScheme.error,
-      ),
-    );
-
-    try {
-      if (!_authController.isLoggedIn) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('You must be logged in to delete your account'),
-            backgroundColor: Colors.red,
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          style: TextButton.styleFrom(
+            foregroundColor: theme.colorScheme.primary,
           ),
-        );
-        return;
-      }
-
-      final result = await _profileController.deleteUserAccount();
-
-      if (result) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Account successfully deleted'),
-            backgroundColor: Colors.green,
-          ),
-        );
-
-        Navigator.pushReplacementNamed(context, '/login');
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to delete account. Please try again.'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: ${e.toString()}'),
-          backgroundColor: Colors.red,
+          child: const Text('Cancel'),
         ),
-      );
-    }
+        ElevatedButton(
+          onPressed: () {
+            final cardData = {
+              'cardNumber': cardController.text,
+              'expiry': expiryController.text,
+              'cvv': cvvController.text,
+            };
+            Navigator.pop(context, cardData);
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: theme.colorScheme.primary,
+            foregroundColor: theme.colorScheme.onPrimary,
+          ),
+          child: const Text('Save'),
+        ),
+      ],
+    );
   }
 }
+
+class _DeleteConfirmationDialog extends StatelessWidget {
+  const _DeleteConfirmationDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return AlertDialog(
+      title: Text('Delete Account?', style: theme.textTheme.titleMedium),
+      content: Text(
+        'This action cannot be undone. All your data will be permanently removed.',
+        style: theme.textTheme.bodyMedium,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          style: TextButton.styleFrom(
+            foregroundColor: theme.colorScheme.primary,
+          ),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.pop(context, true),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: theme.colorScheme.error,
+            foregroundColor: theme.colorScheme.onError,
+          ),
+          child: const Text('Continue'),
+        ),
+      ],
+    );
+  }
+}
+
+class _FinalConfirmationDialog extends StatefulWidget {
+  const _FinalConfirmationDialog();
+
+  @override
+  State<_FinalConfirmationDialog> createState() => _FinalConfirmationDialogState();
+}
+
+class _FinalConfirmationDialogState extends State<_FinalConfirmationDialog> {
+  final TextEditingController _controller = TextEditingController();
+  bool _isConfirmEnabled = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onTextChanged(String value) {
+    setState(() {
+      _isConfirmEnabled = value.toLowerCase() == ProfileConstants.deleteConfirmationText;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return AlertDialog(
+      title: Text('Final Confirmation', style: theme.textTheme.titleMedium),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Please type "${ProfileConstants.deleteConfirmationText}" to confirm account deletion.',
+            style: theme.textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _controller,
+            onChanged: _onTextChanged,
+            decoration: InputDecoration(
+              hintText: 'Type ${ProfileConstants.deleteConfirmationText} here',
+              border: const OutlineInputBorder(),
+              hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurface.withOpacity(0.6),
+              ),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          style: TextButton.styleFrom(
+            foregroundColor: theme.colorScheme.primary,
+          ),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: _isConfirmEnabled
+              ? () => Navigator.pop(context, true)
+              : null,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: theme.colorScheme.error,
+            foregroundColor: theme.colorScheme.onError,
+            disabledBackgroundColor: theme.colorScheme.error.withOpacity(0.5),
+            disabledForegroundColor: theme.colorScheme.onError.withOpacity(0.5),
+          ),
+          child: const Text('Confirm Deletion'),
+        ),
+      ],
+    );
+  }
+}
+

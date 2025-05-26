@@ -1,13 +1,21 @@
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:trade_app/controllers/profile_data_controller.dart';
 import '../models/item_model.dart';
+import '../services/cloudinary_image_service.dart';
 
 class ParticipationSuggestionController {
   final List<TradeItemModel> items;
   final bool isSuggestionMode;
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController itemTitleController = TextEditingController();
+  final profileDataController = ProfileDataController();
+  final CloudinaryImageService _cloudinaryService = CloudinaryImageService(
+    'div0origu',
+    'trades',
+  );
+
 
   TradeItemModel? selectedItem;
   final List<File> selectedImages = [];
@@ -77,4 +85,34 @@ class ParticipationSuggestionController {
 
     return isValid;
   }
+
+
+  Future<List<String>> _uploadImages(List<File> selectedImages) async {
+    final List<String> imageUrls = [];
+    for (final image in selectedImages) {
+      try {
+        final imageUrl = await _cloudinaryService.uploadImage(image);
+        imageUrls.add(imageUrl);
+      } catch (e) {
+        print('Error uploading image: $e');
+      }
+    }
+    return imageUrls;
+  }
+
+  Future<TradeItemModel> createItem() async {
+    _uploadImages(selectedImages);
+
+    if (!validate()) {
+      throw Exception("Cannot create item - form is not valid");
+    }
+
+    return TradeItemModel(
+      uid:profileDataController.currentUserId,
+      name: isSuggestionMode ? itemTitleController.text : selectedItem!.name,
+      description: descriptionController.text,
+      images:await _uploadImages(selectedImages),
+    );
+  }
+
 }

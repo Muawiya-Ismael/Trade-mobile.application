@@ -1,24 +1,41 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:trade_app/pages/books.dart';
 import 'package:trade_app/pages/change_password_page.dart';
+import 'package:trade_app/pages/contact_support.dart';
+import 'package:trade_app/pages/favorite_trades.dart';
 import 'package:trade_app/pages/forgot_password_page.dart';
+import 'package:trade_app/pages/my_support_requests.dart';
 import 'package:trade_app/pages/profile_management_page.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:trade_app/pages/trade_participated_items_page.dart';
+import 'package:trade_app/view_models/auth_viewmodel.dart';
 import 'controllers/auth.dart';
 import 'firebase_options.dart';
 import 'util.dart';
 import 'theme.dart';
 import 'package:trade_app/Pages/Home.dart';
 import 'package:trade_app/widgets/UserNavBar.dart';
-import 'Pages/MyTrades.dart';
+import 'Pages/my_trades.dart';
 import 'pages/logIn.dart';
-
+import '../controllers/notification_controller.dart';
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await FcmApi().initNotifications();
 
-  runApp( MyApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthViewModel()),
+      ],
+        child: Consumer<AuthViewModel>(
+          builder: (context, authViewModel, child) {
+            return const MyApp();
+          }
+        )
+    )
+  );
+
 }
 
 
@@ -50,9 +67,11 @@ class _MyAppState extends State<MyApp> {
         '/login':(context)=>LoginPage(),
         '/antiques':(context)=>ProfileManagementPage(),
         '/books':(context)=>Books(),
+        '/f':(context)=>FavoriteTradesPage(),
+        '/support': (context) => const ContactSupportPage(),
+        '/my-support-requests': (context) => const MySupportRequestsPage(),
         '/change_password': (context)=>ChangePasswordPage(),
         '/forgot-password': (context)=>ForgotPasswordPage(),
-        '/TradeParticipatedItemsPage':(context)=>TradeParticipatedItemsPage(items: [],),
       },
 
     );
@@ -80,7 +99,7 @@ class _MyHomePageState extends State<MyHomePage> {
   final List<Widget> _pages = [
     Home(),
     MyTrades(),
-    Center(child: Text('Favorites')),
+    FavoriteTradesPage(),
     ProfileManagementPage(),
   ];
 

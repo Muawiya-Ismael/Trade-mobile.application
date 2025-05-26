@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../controllers/participation_suggestion_dialog_controller.dart';
 import '../controllers/create_trade_controller.dart';
-import '../services/firebase_service.dart';
+import '../services/firebase_trade_service.dart';
 import '../widgets/confirmation_messages/successful_confirmation_massage.dart';
 import '../widgets/trade_participation_suggestion_dialog/image_picker_section.dart';
 import '../widgets/trade_participation_suggestion_dialog/item_selector.dart';
@@ -17,6 +17,7 @@ class CreateTradePage extends StatefulWidget {
 class _CreateTradePageState extends State<CreateTradePage> {
 
   late final CreateTradeController _controller;
+  bool _isSubmitting = false;
 
   @override
   void initState() {
@@ -299,18 +300,33 @@ class _CreateTradePageState extends State<CreateTradePage> {
   }
   Widget _buildSubmitButtonSection() {
     return FilledButton(
-      onPressed: () async {
+      onPressed: _isSubmitting
+          ? null
+          : () async {
+        setState(() => _isSubmitting = true);
         if (await _controller.submit()) {
           Navigator.pop(context, true);
-          SuccessfulConfirmationMassage.show(context, "Trade created successfully!");
+          SuccessfulConfirmationMassage.show(
+              context,
+              "Trade created successfully!"
+          );
         } else {
-          setState(() {});
+          setState(() => _isSubmitting = false);
         }
       },
       style: FilledButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 16),
       ),
-      child: const Text("Create Trade"),
+      child: _isSubmitting
+          ? const SizedBox(
+        width: 24,
+        height: 24,
+        child: CircularProgressIndicator(
+          strokeWidth: 3,
+          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+        ),
+      )
+          : const Text("Create Trade"),
     );
   }
 }

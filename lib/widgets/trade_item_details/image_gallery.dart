@@ -69,7 +69,7 @@ class ImageGallery extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(10),
-          child: Image.asset(
+          child: Image.network(
             images[index],
             fit: BoxFit.cover,
             errorBuilder: (context, error, stackTrace) {

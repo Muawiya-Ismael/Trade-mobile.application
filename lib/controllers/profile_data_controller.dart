@@ -3,7 +3,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../models/user.dart';
 
 class ProfileDataController {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
 
@@ -32,7 +31,7 @@ class ProfileDataController {
         uid: uid,
         email: email,
         name: firstName,
-        balance: 1000.0, // Default starting balance
+        balance: 1000.0,
         cardNumber: '',
         cardExpiry: '',
         paymentMethods: [],
@@ -40,47 +39,45 @@ class ProfileDataController {
 
       await _usersCollection.doc(uid).set(newUser.toMap());
     } catch (e) {
-      print('Error initializing user profile: $e');
-      rethrow;
+      throw Exception('Error initializing user profile: $e');
     }
   }
 
-  // Get user profile data
+
+  static final ProfileDataController _instance = ProfileDataController._internal();
+
+  ProfileDataController._internal();
+
+  factory ProfileDataController() => _instance;
+
+
   Future<UserModel?> getUserProfile() async {
     try {
-      if (currentUserId == null) return null;
-
       DocumentSnapshot doc = await _usersCollection.doc(currentUserId).get();
 
       if (doc.exists) {
         return UserModel.fromMap(doc.data() as Map<String, dynamic>);
       } else {
-        if (currentUserEmail != null) {
-          await initializeUserProfile(currentUserId!, currentUserEmail!);
-          doc = await _usersCollection.doc(currentUserId).get();
-          return UserModel.fromMap(doc.data() as Map<String, dynamic>);
-        }
-        return null;
+        await initializeUserProfile(currentUserId, currentUserEmail);
+        doc = await _usersCollection.doc(currentUserId).get();
+        return UserModel.fromMap(doc.data() as Map<String, dynamic>);
       }
     } catch (e) {
-      print('Error getting user profile: $e');
-      return null;
+      throw Exception('Error getting user profile: $e');
     }
   }
 
 
   Future<bool> updateUserName(String newName) async {
     try {
-      if (currentUserId == null) return false;
-
       await _usersCollection.doc(currentUserId).update({
         'name': newName,
       });
 
       return true;
     } catch (e) {
-      print('Error updating user name: $e');
-      return false;
+      throw Exception('Error updating user name: $e');
+  
     }
   }
 
@@ -92,9 +89,6 @@ class ProfileDataController {
     required String cvv,
   }) async {
     try {
-      if (currentUserId == null) return false;
-
-
       String lastFour = cardNumber.substring(cardNumber.length - 4);
       String maskedCard = '**** **** **** $lastFour';
 
@@ -105,33 +99,27 @@ class ProfileDataController {
 
       return true;
     } catch (e) {
-      print('Error updating payment method: $e');
-      return false;
+      throw Exception('Error updating payment method: $e');
+
     }
   }
 
 
   Future<bool> updateBalance(double newBalance) async {
     try {
-      if (currentUserId == null) return false;
-
       await _usersCollection.doc(currentUserId).update({
         'balance': newBalance,
       });
 
       return true;
     } catch (e) {
-      print('Error updating balance: $e');
-      return false;
+      throw Exception('Error updating balance: $e');
     }
   }
 
 
   Future<bool> adjustBalance(double amount) async {
     try {
-      if (currentUserId == null) return false;
-
-
       UserModel? user = await getUserProfile();
       if (user == null) return false;
 
@@ -141,8 +129,19 @@ class ProfileDataController {
 
       return await updateBalance(newBalance);
     } catch (e) {
-      print('Error adjusting balance: $e');
-      return false;
+      throw Exception('Error adjusting balance: $e');
+
+    }
+  }
+
+  Future<num> getBalance()async{
+    try{
+      UserModel? user = await getUserProfile();
+      if (user == null) throw Exception('there is no user profile while getting trade balance');
+      num balance = user.balance ;
+      return balance;
+    }catch(e){
+      throw Exception('Error while getting trade balance: $e');
     }
   }
 
@@ -150,9 +149,6 @@ class ProfileDataController {
 
   Future<bool> deleteUserAccount() async {
     try {
-      if (currentUserId == null) return false;
-
-
       await _usersCollection.doc(currentUserId).delete();
 
 
@@ -160,8 +156,8 @@ class ProfileDataController {
 
       return true;
     } catch (e) {
-      print('Error deleting account: $e');
-      return false;
+      throw Exception('Error deleting account: $e');
+
     }
   }
 }

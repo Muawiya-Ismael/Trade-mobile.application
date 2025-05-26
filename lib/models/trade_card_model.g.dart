@@ -37,5 +37,5 @@ Map<String, dynamic> _$TradeCardModelToJson(TradeCardModel instance) =>
 const _$TradeStatusEnumMap = {
   TradeStatus.success: 'success',
   TradeStatus.pending: 'pending',
-  TradeStatus.cancelled: 'cancelled',
+
 };
