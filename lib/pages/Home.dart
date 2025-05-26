@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:trade_app/controllers/category_cards_controller.dart';
-import 'package:trade_app/widgets/category_cards_widget.dart';
-import 'package:trade_app/widgets/search_bar_widget.dart';
+import 'package:trade_app/widgets/category_card/category_cards_widget.dart';
+
+import '../widgets/app_bar/home_app_bar.dart';
 
 class Home extends StatefulWidget {
   @override

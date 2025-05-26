@@ -1,43 +1,42 @@
 import 'package:flutter/material.dart';
-import '../pages/create_trade_page.dart';
 
-class InCategoryAppbarWidget extends StatefulWidget {
+import '../../pages/notifications.dart';
+
+
+
+class SearchBarWidget extends StatefulWidget {
+  final List<Map<String, dynamic>> allCategories;
   final List<String> suggestions;
   final void Function(String) onQueryChanged;
-  final String categoryId;
-  final VoidCallback? onTradeCreated;
-  final TextEditingController controller;
 
-  InCategoryAppbarWidget({
+  SearchBarWidget({
+    required this.allCategories,
     required this.suggestions,
     required this.onQueryChanged,
-    required this.categoryId,
-    this.onTradeCreated,
-    required this.controller,
-
   });
 
   @override
   _SearchBarWidget createState() => _SearchBarWidget();
 }
 
-class _SearchBarWidget extends State<InCategoryAppbarWidget> {
+class _SearchBarWidget extends State<SearchBarWidget> {
   String query = '';
   bool searchMode = false;
+  final TextEditingController _controller = TextEditingController();
 
   @override
   void dispose() {
-    widget.controller.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   SliverAppBar buildNormalAppBar() {
     return SliverAppBar(
       backgroundColor: Theme.of(context).colorScheme.primary,
+      expandedHeight: 300,
       pinned: true,
       centerTitle: true,
       collapsedHeight: 60,
-      expandedHeight: 300,
       flexibleSpace: LayoutBuilder(
         builder: (context, constraints) {
           final double percent = ((constraints.maxHeight - kToolbarHeight) /
@@ -49,7 +48,7 @@ class _SearchBarWidget extends State<InCategoryAppbarWidget> {
               FlexibleSpaceBar(
                 centerTitle: true,
                 title: Text(
-                  "Trader",
+                  "T R A D E O",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white,
@@ -86,22 +85,16 @@ class _SearchBarWidget extends State<InCategoryAppbarWidget> {
                       ),
                     ),
                     SizedBox(width: 8),
-
                     CircleAvatar(
                       backgroundColor: Colors.white.withOpacity(0.2),
                       child: IconButton(
-                          icon: Icon(Icons.add, color: Colors.white),
-                          onPressed: () async {
-                            final result = await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => CreateTradePage(categoryId: widget.categoryId),
-                              ),
-                            );
-                            if (result == true) {
-                              widget.onTradeCreated?.call();
-                            }
-                          }
+                        icon: Icon(Icons.notifications, color: Colors.white),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => Notifications()),
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -129,7 +122,7 @@ class _SearchBarWidget extends State<InCategoryAppbarWidget> {
             query = '';
             searchMode = false;
           });
-          widget.controller.clear();
+          _controller.clear();
           widget.onQueryChanged('');
         },
       ),
@@ -157,7 +150,7 @@ class _SearchBarWidget extends State<InCategoryAppbarWidget> {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: TextField(
-                          controller: widget.controller,
+                          controller: _controller,
                           autofocus: true,
                           onChanged: (value) {
                             setState(() {
@@ -173,7 +166,7 @@ class _SearchBarWidget extends State<InCategoryAppbarWidget> {
                                 ? IconButton(
                               icon: Icon(Icons.clear),
                               onPressed: () {
-                                widget.controller.clear();
+                                _controller.clear();
                                 setState(() {
                                   query = '';
                                 });

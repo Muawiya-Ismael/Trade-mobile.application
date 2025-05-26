@@ -5,7 +5,7 @@ import 'package:trade_app/widgets/confirmation_messages/successful_confirmation_
 import '../models/trade_card_model.dart';
 import '../repositories/trade_repository.dart';
 import '../services/firebase_trade_service.dart';
-import '../widgets/in_category_appbar_widget.dart';
+import '../widgets/app_bar/in_category_appbar_widget.dart';
 import '../widgets/trade_card/trade_card.dart';
 
 class TradesPage extends StatefulWidget {

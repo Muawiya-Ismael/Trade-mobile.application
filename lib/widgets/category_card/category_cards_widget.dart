@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../pages/trades_page.dart';
+import '../../pages/trades_page.dart';
 
 class CategoryCards extends StatefulWidget {
   final List<Map<String, dynamic>> allCategories;

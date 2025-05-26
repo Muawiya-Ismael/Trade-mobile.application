@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:trade_app/pages/books.dart';
 import 'package:trade_app/pages/change_password_page.dart';
 import 'package:trade_app/pages/contact_support.dart';
 import 'package:trade_app/pages/favorite_trades.dart';
@@ -66,7 +65,6 @@ class _MyAppState extends State<MyApp> {
         '/home': (context)=>MyHomePage(title: '',),
         '/login':(context)=>LoginPage(),
         '/antiques':(context)=>ProfileManagementPage(),
-        '/books':(context)=>Books(),
         '/f':(context)=>FavoriteTradesPage(),
         '/support': (context) => const ContactSupportPage(),
         '/my-support-requests': (context) => const MySupportRequestsPage(),
