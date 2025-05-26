@@ -60,9 +60,9 @@ class _SearchBarWidget extends State<InCategoryAppbarWidget> {
                 background: Container(
                   color: Theme.of(context).colorScheme.primary,
                   child: Center(
-                    child: Icon(
-                      Icons.adb,
-                      size: 100,
+                    child: Image.asset(
+                      'assets/images/trade_panther_logo.png',
+                      height: 170,
                       color: Colors.white.withOpacity(0.2),
                     ),
                   ),
