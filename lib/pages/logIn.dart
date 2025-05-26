@@ -1,8 +1,9 @@
 import 'package:another_flushbar/flushbar.dart';
 import 'package:flutter/material.dart';
-import '../controllers/auth.dart';
+import 'package:provider/provider.dart';
 import 'package:trade_app/pages/singUp.dart';
 
+import '../view_models/auth_viewmodel.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -19,11 +20,6 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _authController = AuthController();
-
-  bool _obscurePassword = true;
-  bool _loading = false;
-  bool _checkingAuth = true;
 
   @override
   void initState() {
@@ -37,25 +33,17 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
     _slideIn = Tween<Offset>(begin: const Offset(0, 0.1), end: Offset.zero)
         .animate(CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic));
 
-    // Check authentication state before showing login page
-    _checkAuthentication().then((_) {
-      if (mounted) {
-        setState(() => _checkingAuth = false);
-        _animationController.forward();
-      }
-    });
-  }
-
-  Future<void> _checkAuthentication() async {
-    // Check if user is already logged in
-    final isAuthenticated = await _authController.checkAuthState();
-
-    if (isAuthenticated && mounted) {
-      // User is already logged in and verified, navigate to home
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        Navigator.pushReplacementNamed(context, '/home');
+    // Check authentication and start animation
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final authViewModel = Provider.of<AuthViewModel>(context, listen: false);
+      authViewModel.checkAuthentication().then((isAuthenticated) {
+        if (isAuthenticated && mounted) {
+          Navigator.pushReplacementNamed(context, '/home');
+        } else if (mounted) {
+          _animationController.forward();
+        }
       });
-    }
+    });
   }
 
   @override
@@ -69,47 +57,36 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
   Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _loading = true);
-
-    final (user, error) = await _authController.signIn(
-      _emailController.text.trim(),
-      _passwordController.text.trim(),
+    final authViewModel = Provider.of<AuthViewModel>(context, listen: false);
+    final success = await authViewModel.signIn(
+      _emailController.text,
+      _passwordController.text,
     );
 
-    if (error != null) {
-      _showFlushMessage(error, isError: true);
-    } else if (user != null && user.emailVerified) {
+    if (success) {
       _showFlushMessage("Login successful!");
-
-      // Delay navigation to allow the flush message to show
       await Future.delayed(const Duration(milliseconds: 1800));
       if (mounted) {
-        Navigator.pushNamedAndRemoveUntil(context, '/home',(route) => false);
+        Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
       }
     } else {
-      _showFlushMessage("Please verify your email before logging in.", isError: true);
+      _showFlushMessage(authViewModel.errorMessage ?? "Login failed", isError: true);
     }
-
-    setState(() => _loading = false);
   }
 
   Future<void> _handleGoogleSignIn() async {
-    setState(() => _loading = true);
+    final authViewModel = Provider.of<AuthViewModel>(context, listen: false);
+    final success = await authViewModel.signInWithGoogle();
 
-    final (user, error) = await _authController.signInWithGoogle();
-
-    if (error != null) {
-      _showFlushMessage(error, isError: true);
-    } else if (user != null) {
+    if (success) {
       _showFlushMessage("Google login successful!");
-
       await Future.delayed(const Duration(milliseconds: 1800));
       if (mounted) {
-        Navigator.pushNamedAndRemoveUntil(context, '/home',(route) => false);
+        Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
       }
+    } else {
+      _showFlushMessage(authViewModel.errorMessage ?? "Google login failed", isError: true);
     }
-
-    setState(() => _loading = false);
   }
 
   void _showFlushMessage(String message, {bool isError = false}) {
@@ -131,112 +108,108 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    // Show loading indicator while checking authentication
-    if (_checkingAuth) {
-      return Scaffold(
-        backgroundColor: colorScheme.surface,
-        body: Center(
-          child: CircularProgressIndicator(color: colorScheme.primary),
-        ),
-      );
-    }
+    return Consumer<AuthViewModel>(
+      builder: (context, authViewModel, child) {
+        // Show loading indicator while checking authentication
+        if (authViewModel.checkingAuth) {
+          return Scaffold(
+            backgroundColor: colorScheme.surface,
+            body: Center(
+              child: CircularProgressIndicator(color: colorScheme.primary),
+            ),
+          );
+        }
 
-    return Scaffold(
-      backgroundColor: colorScheme.surface,
-      body: SafeArea(
-        child: FadeTransition(
-          opacity: _fadeIn,
-          child: SlideTransition(
-            position: _slideIn,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  children: [
-                    const SizedBox(height: 16),
-                    Hero(
-                      tag: 'app_logo',
-                      child: Image.asset('assets/images/trade_panther_logo.png', height: 80),
+        return Scaffold(
+          backgroundColor: colorScheme.surface,
+          body: SafeArea(
+            child: FadeTransition(
+              opacity: _fadeIn,
+              child: SlideTransition(
+                position: _slideIn,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 16),
+                        Hero(
+                          tag: 'app_logo',
+                          child: Image.asset('assets/images/trade_panther_logo.png', height: 80),
+                        ),
+                        const SizedBox(height: 16),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: Image.asset(
+                            'assets/images/handshake.png',
+                            height: 120,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text('Welcome Back',
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: colorScheme.onSurface,
+                            )),
+                        const SizedBox(height: 4),
+                        Text('Sign in to continue to your account',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            )),
+                        const SizedBox(height: 16),
+                        _buildEmailField(colorScheme, authViewModel),
+                        const SizedBox(height: 14),
+                        _buildPasswordField(colorScheme, authViewModel),
+                        const SizedBox(height: 10),
+                        _buildResetPassword(colorScheme),
+                        const SizedBox(height: 14),
+                        _buildLoginButton(colorScheme, authViewModel),
+                        const SizedBox(height: 14),
+                        _buildOrDivider(colorScheme),
+                        const SizedBox(height: 14),
+                        _buildGoogleButton(colorScheme, authViewModel),
+                        const SizedBox(height: 14),
+                        _buildSignupButton(colorScheme),
+                        const SizedBox(height: 16),
+                        _buildFooter(colorScheme),
+                      ],
                     ),
-                    const SizedBox(height: 16),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: Image.asset(
-                        'assets/images/handshake.png',
-                        height: 120,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text('Welcome Back',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                        )),
-                    const SizedBox(height: 4),
-                    Text('Sign in to continue to your account',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        )),
-                    const SizedBox(height: 16),
-                    _buildEmailField(colorScheme),
-                    const SizedBox(height: 14),
-                    _buildPasswordField(colorScheme),
-                    const SizedBox(height: 10),
-                    _buildResetPassword(colorScheme),
-                    const SizedBox(height: 14),
-                    _buildLoginButton(colorScheme),
-                    const SizedBox(height: 14),
-                    _buildOrDivider(colorScheme),
-                    const SizedBox(height: 14),
-                    _buildGoogleButton(colorScheme),
-                    const SizedBox(height: 14),
-                    _buildSignupButton(colorScheme),
-                    const SizedBox(height: 16),
-                    _buildFooter(colorScheme),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  Widget _buildEmailField(ColorScheme colorScheme) {
+  Widget _buildEmailField(ColorScheme colorScheme, AuthViewModel authViewModel) {
     return TextFormField(
       controller: _emailController,
       decoration: _inputDecoration('Email', Icons.email_outlined, colorScheme),
       keyboardType: TextInputType.emailAddress,
-      validator: (value) {
-        if (value == null || value.isEmpty) return 'Please enter your email';
-        if (!RegExp(r'^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) return 'Invalid email';
-        return null;
-      },
+      validator: authViewModel.validateEmail,
     );
   }
 
-  Widget _buildPasswordField(ColorScheme colorScheme) {
+  Widget _buildPasswordField(ColorScheme colorScheme, AuthViewModel authViewModel) {
     return TextFormField(
       controller: _passwordController,
-      obscureText: _obscurePassword,
+      obscureText: authViewModel.obscurePassword,
       decoration: _inputDecoration('Password', Icons.lock_outline, colorScheme).copyWith(
         suffixIcon: IconButton(
           icon: Icon(
-            _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+            authViewModel.obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
             color: colorScheme.onSurfaceVariant,
           ),
-          onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+          onPressed: authViewModel.togglePasswordVisibility,
         ),
       ),
-      validator: (value) {
-        if (value == null || value.isEmpty) return 'Please enter your password';
-        if (value.length < 6) return 'Password must be at least 6 characters';
-        return null;
-      },
+      validator: authViewModel.validatePassword2,
     );
   }
 
@@ -267,27 +240,26 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
       alignment: Alignment.centerRight,
       child: TextButton(
         onPressed: () {
-          // Navigate to reset password page
           Navigator.pushNamed(context, '/forgot-password');
-        }, // Add reset password logic
+        },
         style: TextButton.styleFrom(foregroundColor: colorScheme.tertiary),
         child: const Text('Reset Password', style: TextStyle(fontWeight: FontWeight.w600)),
       ),
     );
   }
 
-  Widget _buildLoginButton(ColorScheme colorScheme) {
+  Widget _buildLoginButton(ColorScheme colorScheme, AuthViewModel authViewModel) {
     return SizedBox(
       height: 56,
       width: double.infinity,
       child: ElevatedButton(
-        onPressed: _loading ? null : _handleLogin,
+        onPressed: authViewModel.loading ? null : _handleLogin,
         style: ElevatedButton.styleFrom(
           backgroundColor: colorScheme.primary,
           foregroundColor: colorScheme.onPrimary,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
-        child: _loading
+        child: authViewModel.loading
             ? const CircularProgressIndicator(color: Colors.white)
             : const Text('Log In', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
       ),
@@ -307,12 +279,12 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
     );
   }
 
-  Widget _buildGoogleButton(ColorScheme colorScheme) {
+  Widget _buildGoogleButton(ColorScheme colorScheme, AuthViewModel authViewModel) {
     return SizedBox(
       height: 56,
       width: double.infinity,
       child: ElevatedButton.icon(
-        onPressed: _handleGoogleSignIn, // @Muawiya  Add Google sign-in logic
+        onPressed: authViewModel.loading ? null : _handleGoogleSignIn,
         icon: Image.asset('assets/images/google_icon.png', height: 24),
         label: const Text('Continue with Google', style: TextStyle(fontWeight: FontWeight.w600)),
         style: ElevatedButton.styleFrom(
@@ -350,5 +322,4 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
       style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
     );
   }
-
 }

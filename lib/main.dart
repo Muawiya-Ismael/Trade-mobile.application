@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:trade_app/pages/books.dart';
 import 'package:trade_app/pages/change_password_page.dart';
 import 'package:trade_app/pages/contact_support.dart';
@@ -7,6 +8,7 @@ import 'package:trade_app/pages/forgot_password_page.dart';
 import 'package:trade_app/pages/my_support_requests.dart';
 import 'package:trade_app/pages/profile_management_page.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:trade_app/view_models/auth_viewmodel.dart';
 import 'controllers/auth.dart';
 import 'firebase_options.dart';
 import 'util.dart';
@@ -20,7 +22,20 @@ void main() async{
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await FcmApi().initNotifications();
-  runApp( MyApp());
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthViewModel()),
+      ],
+        child: Consumer<AuthViewModel>(
+          builder: (context, authViewModel, child) {
+            return const MyApp();
+          }
+        )
+    )
+  );
+
 }
 
 
