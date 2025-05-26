@@ -1,10 +1,9 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:trade_app/models/trade_items_model.dart';
-import 'item_model.dart';
 
 part 'trade_card_model.g.dart';
 
-@JsonEnum() // Add this for the enum
+@JsonEnum()
 enum TradeStatus {
   @JsonValue('success')
   success,
@@ -13,7 +12,7 @@ enum TradeStatus {
 
 }
 
-@JsonSerializable() // Add this annotation
+@JsonSerializable()
 class TradeCardModel {
   final String id;
   final String uid;
@@ -23,7 +22,7 @@ class TradeCardModel {
   final String date;
   final TradeItemsModel tradeItems;
   final int mortgaged;
-  final TradeStatus status; // Status field
+  final TradeStatus status;
 
   TradeCardModel({
     required this.id,

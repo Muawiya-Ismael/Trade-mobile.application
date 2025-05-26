@@ -18,42 +18,32 @@ class TradePageController {
   final TradeRepository _tradeRepository = FirebaseTradeService();
   final TradeParticipationRepository _participationRepository = FirebaseTradeParticipationService();
   final TradeItemSuggestionRepository _tradeItemSuggestionRepository = FirebaseTradeItemSuggestionService();
-  // final TradeFavoriteRepository _tradeFavoriteRepository = FirebaseTradeFavoriteService();
   final ProfileDataController profileDataController = ProfileDataController();
   final TradeFavoriteRepository _favoriteRepository = FirebaseTradeFavoriteService();
-
-
   final List<TradeCardModel> trades = [];
   bool isLoading = false;
   bool isParticipatingLoading = false;
   final String categoryId;
   var lastDoc;
-  bool flag = false;
 
+  bool flag = false;
   set setFlag(bool value) {
     flag = value;
   }
   bool get getFlag => flag;
-  //final Map<String, bool> _participationStatus = {};
 
   VoidCallback? onStateChanged;
   Function(String)? onError;
 
-  TradePageController(this.categoryId);
 
-  // Future<void> loadTrades() async {
-  //   _setLoading(true);
-  //   try {
-  //     final loadedTrades = await _tradeRepository.getTradesByCategory(categoryId);
-  //     trades.clear();
-  //     trades.addAll(loadedTrades);
-  //     _notifyStateChanged();
-  //   } catch (e) {
-  //     onError?.call('Error loading trades: $e');
-  //   } finally {
-  //     _setLoading(false);
-  //   }
-  // }
+  static final Map<String, TradePageController> _instances = {};
+  TradePageController._internal(this.categoryId);
+  factory TradePageController(String categoryId) {
+    if (!_instances.containsKey(categoryId)) {
+      _instances[categoryId] = TradePageController._internal(categoryId);
+    }
+    return _instances[categoryId]!;
+  }
 
   bool _isLoadingMore = false;
 
@@ -82,9 +72,7 @@ class TradePageController {
       if(flag == false){
         trades.clear();
       }
-      //trades.clear();
       final loadedTrades = flag ? await _tradeRepository.getMoreTradesByCategory(categoryId) : await _tradeRepository.getTradesByCategory(categoryId);
-      //final loadedTrades = await _tradeRepository.getMoreTradesByCategory(categoryId);
 
       flag = true;
       trades.addAll(loadedTrades);
@@ -120,6 +108,7 @@ class TradePageController {
   void dispose() {
     onStateChanged = null;
     onError = null;
+    _instances.remove(categoryId);
   }
 
   void _setParticipatingLoading(bool loading) {
@@ -142,20 +131,8 @@ class TradePageController {
     }
   }
 
-  // Future<void> checkAllParticipationStatus() async {
-  //   try {
-  //     for (final trade in trades) {
-  //       _participationStatus[trade.id] = await _participationRepository.isParticipated(trade.id);
-  //     }
-  //     _notifyStateChanged();
-  //   } catch (e) {
-  //     onError?.call('Error checking participation status: $e');
-  //   }
-  // }
-
   Future<void> checkParticipationStatus(String tradeId) async {
     try {
-      //_participationStatus[tradeId] = await _participationRepository.isParticipated(tradeId);
       _notifyStateChanged();
     } catch (e) {
       onError?.call('Error checking participation status: $e');
@@ -167,54 +144,26 @@ class TradePageController {
       _setParticipatingLoading(true);
       final success = await _participationRepository.participateInTrade(item, tradeId);
       if (success) {
-        //_participationStatus[tradeId] = true;
         await loadTrades();
       }
       return true;
     } catch (e) {
       onError?.call('Error participating in trade: $e');
     }
-    // finally {
-    //   _setParticipatingLoading(false);
-    // }
     return false;
   }
-
-  // Future<bool> withdrawFromTrade(String tradeId) async {
-  //   try {
-  //     _setParticipatingLoading(true);
-  //     final success = await _participationRepository.withdrawFromTrade(tradeId);
-  //     if (success) {
-  //       //_participationStatus[tradeId] = false;
-  //       await loadTrades();
-  //     }
-  //     return true;
-  //   } catch (e) {
-  //     onError?.call('Error withdrawing from trade: $e');
-  //   }
-  //   return false;
-  // }
 
   Future<void> withdrawFromTrade(String tradeId) async {
     try {
       _setParticipatingLoading(true);
       await _participationRepository.withdrawFromTrade(tradeId);
-      // _participationStatus[tradeId] = false;
       _notifyStateChanged();
     } catch (e) {
       onError?.call('Error withdrawing from trade: $e');
       rethrow;
     }
-    // finally {
-    //   _setParticipatingLoading(false);
-    // }
   }
 
-  // bool isParticipated(String tradeId) {
-  //   //return _participationStatus[tradeId] ?? false;
-  //   return _tradeParticipationStatus[tradeId] ?? false;
-  //
-  // }
 
   final Map<String, bool> _tradeParticipationStatus = {};
 

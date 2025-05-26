@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../controllers/my_trades_controller.dart';
 import '../controllers/trades_page_controller.dart';
-import '../models/trade_card_model.dart';
 import '../widgets/trade_card/trade_card.dart';
 import '../widgets/Buttons/seagment_control.dart';
 import '../widgets/confirmation_messages/error_consfirmation_massage.dart';

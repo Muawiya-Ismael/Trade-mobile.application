@@ -5,6 +5,10 @@ import '../repositories/trade_suggestion_repository.dart';
 class FirebaseTradeItemSuggestionService implements TradeItemSuggestionRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
+  static final FirebaseTradeItemSuggestionService _instance = FirebaseTradeItemSuggestionService._internal();
+  FirebaseTradeItemSuggestionService._internal();
+  factory FirebaseTradeItemSuggestionService() => _instance;
+
   @override
   Future<bool> suggestItem(TradeItemModel item, String tradeId) async {
     try {

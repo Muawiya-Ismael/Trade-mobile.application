@@ -44,6 +44,13 @@ class ProfileDataController {
   }
 
 
+  static final ProfileDataController _instance = ProfileDataController._internal();
+
+  ProfileDataController._internal();
+
+  factory ProfileDataController() => _instance;
+
+
   Future<UserModel?> getUserProfile() async {
     try {
       DocumentSnapshot doc = await _usersCollection.doc(currentUserId).get();

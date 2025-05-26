@@ -5,6 +5,12 @@ import '../models/support_model.dart';
 class SupportController {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
+  static final SupportController _instance = SupportController._internal();
+
+  SupportController._internal();
+
+  factory SupportController() => _instance;
+
   final CollectionReference _supportCollection =
   FirebaseFirestore.instance.collection('support_requests');
 

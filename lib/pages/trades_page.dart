@@ -33,21 +33,15 @@ class _TradesPageState extends State<TradesPage> {
       ..onStateChanged = _handleStateChanged
       ..onError = _handleError
       ..loadTrades();
-
     scrollController.addListener(_handleScroll);
-    // _loadTrades('');
   }
 
   Future<void> _loadTrades(String query) async {
     setState(() => _isLoading = true);
     try {
       List<TradeCardModel> trades;
-      // if (query.isEmpty) {
-      //   trades = await tradeRepository.getTradesByCategory(widget.categoryId);
-      // } else {
       trades = await tradeRepository.getTradesByCategoryAndName(
           widget.categoryId, query);
-      // }
       setState(() {
         _filteredTrades = trades;
         _isLoading = false;

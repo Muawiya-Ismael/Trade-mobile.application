@@ -2,10 +2,12 @@ import 'package:trade_app/models/trade_card_model.dart';
 import 'package:trade_app/repositories/trade_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import 'cloudinary_image_service.dart';
-
 class FirebaseTradeService implements TradeRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  static final FirebaseTradeService _instance = FirebaseTradeService._internal();
+  FirebaseTradeService._internal();
+  factory FirebaseTradeService() => _instance;
 
   var lastDoc = null;
 
@@ -50,7 +52,6 @@ class FirebaseTradeService implements TradeRepository {
   @override
   Future<List<TradeCardModel>> getUserTrades(String userId) async {
     try {
-      // Query without orderBy to avoid composite index requirement
       final querySnapshot = await _firestore
           .collection('trades')
           .where('uid', isEqualTo: userId)
@@ -63,7 +64,6 @@ class FirebaseTradeService implements TradeRepository {
         });
       }).toList();
 
-      // Sort in memory instead of using Firestore orderBy
       trades.sort((a, b) => b.date.compareTo(a.date));
 
       return trades;
@@ -72,10 +72,8 @@ class FirebaseTradeService implements TradeRepository {
     }
   }
 
-  // New method to get trades that a user has participated in
   Future<List<TradeCardModel>> getParticipatedTrades(String userId) async {
     try {
-      // First get the user's participation document
       final userParticipationDoc = await _firestore
           .collection('userParticipations')
           .doc(userId)
@@ -93,14 +91,11 @@ class FirebaseTradeService implements TradeRepository {
         return [];
       }
 
-      // Get the actual trade documents in batches (Firestore 'in' queries are limited to 10 items)
       final List<TradeCardModel> participatedTrades = [];
 
-      // Process in batches of 10
       for (int i = 0; i < participatedTradeIds.length; i += 10) {
         final batchIds = participatedTradeIds.skip(i).take(10).toList();
 
-        // Remove orderBy to avoid composite index issues
         final querySnapshot = await _firestore
             .collection('trades')
             .where(FieldPath.documentId, whereIn: batchIds)
@@ -116,7 +111,6 @@ class FirebaseTradeService implements TradeRepository {
         participatedTrades.addAll(batchTrades);
       }
 
-      // Sort by date in memory since we removed Firestore orderBy
       participatedTrades.sort((a, b) => b.date.compareTo(a.date));
 
       return participatedTrades;
@@ -125,28 +119,23 @@ class FirebaseTradeService implements TradeRepository {
     }
   }
 
-  // New method to get all trades related to a user (created + participated)
   Future<List<TradeCardModel>> getAllUserRelatedTrades(String userId) async {
     try {
       final userCreatedTrades = await getUserTrades(userId);
       final participatedTrades = await getParticipatedTrades(userId);
 
-      // Combine and remove duplicates using a Map
       final allTradesMap = <String, TradeCardModel>{};
 
-      // Add user created trades
       for (final trade in userCreatedTrades) {
         allTradesMap[trade.id] = trade;
       }
 
-      // Add participated trades
       for (final trade in participatedTrades) {
         allTradesMap[trade.id] = trade;
       }
 
       final allTrades = allTradesMap.values.toList();
 
-      // Sort by date (newest first)
       allTrades.sort((a, b) => b.date.compareTo(a.date));
 
       return allTrades;

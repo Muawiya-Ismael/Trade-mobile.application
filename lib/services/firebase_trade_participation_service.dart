@@ -7,6 +7,10 @@ class FirebaseTradeParticipationService implements TradeParticipationRepository 
 
   final profileDataController = ProfileDataController();
 
+  static final FirebaseTradeParticipationService _instance = FirebaseTradeParticipationService._internal();
+  FirebaseTradeParticipationService._internal();
+  factory FirebaseTradeParticipationService() => _instance;
+
 
   @override
   Future<bool> participateInTrade(TradeItemModel item, String tradeId) async {
@@ -26,10 +30,6 @@ class FirebaseTradeParticipationService implements TradeParticipationRepository 
       batch.update(tradeDocRef, {
         'tradeItems.participatedItems': FieldValue.arrayUnion([itemData]),
       });
-
-      // batch.update(tradeDocRef, {
-      //   'tradeItems.participatedItems.$userId':itemData,
-      // });
 
       final userParticipationDocRef = _firestore
           .collection('userParticipations')

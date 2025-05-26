@@ -98,16 +98,6 @@ class _ParticipationSuggestionToggleButtonState extends State<ParticipationSugge
                   profileDataController.adjustBalance(widget.mortgaged!.toDouble());
                 }
                 await _performWithdrawal();
-                // try {
-                //   Navigator.pop(context, true);
-                //   await widget.tradePageController.withdrawFromTrade(
-                //     widget.tradeId,
-                //   );
-                //   SuccessfulConfirmationMassage.show(context, "Participation cancelled successfully!");
-                // } catch (e) {
-                //   Navigator.pop(context, false);
-                //   ErrorConfirmationMassage.show(context, "Error cancelling participation: $e");
-                // }
               },
               child: const Text('Yes'),
             ),
