@@ -1,84 +1,72 @@
 # Trade App
 
-The Trade App is a mobile application built with Flutter that allows users to trade items with each other. It provides a platform for users to list items they want to trade, browse items from other users, and negotiate trades in a seamless and intuitive way.
+A mobile application for facilitating item trades. Users can list items they want to trade, browse items from other users, and propose trades.
 
 ## Features
 
-- **User Authentication:** Secure sign-up and login functionality using Firebase Authentication, including email/password and Google Sign-In.
-- **Create and Manage Trades:** Users can easily create new trade listings with item details, images, and descriptions. They can also manage their existing trades.
-- **Browse and Discover:** A comprehensive list of trades is available for users to browse.
-- **Favorites:** Users can mark trades as favorites to easily track them.
-- **Real-time Notifications:** Firebase Cloud Messaging is integrated to send real-time notifications about trade updates, messages, and other important events.
-- **Profile Management:** Users can view and edit their profiles, including personal information and profile pictures.
-- **Contact Support:** A dedicated section for users to contact the support team for any queries or issues.
-- **Item Details:** A detailed view of each trade item, including images, descriptions, and trade options.
+*   **User Authentication:** Sign up, log in, and password recovery using Firebase Authentication. Includes Google Sign-In.
+*   **Create & Manage Trades:** Users can create new trade listings with item details and images. They can also view and manage their own created trades.
+*   **Browse & Discover:** A central feed to discover and browse trade items listed by other users.
+*   **Favorites:** Users can mark trades they are interested in as favorites for easy access.
+*   **Trade Proposals:** Propose a trade by offering your own items in exchange.
+*   **Notifications:** Receive real-time notifications for trade proposals and other important events using Firebase Cloud Messaging.
+*   **Profile Management:** Users can manage their profile information.
+*   **Support System:** A dedicated section for users to create and view support requests.
 
-## Technologies Used
+## Tech Stack
 
-- **Flutter:** The UI toolkit for building natively compiled applications for mobile, web, and desktop from a single codebase.
-- **Firebase:**
-  - **Firebase Authentication:** For managing user authentication.
-  - **Cloud Firestore:** A NoSQL database for storing trade data, user profiles, and other application data.
-  - **Firebase Cloud Messaging:** For sending push notifications.
-- **Provider:** For state management.
-- **Cloudinary:** For image storage and management.
-- **Google Fonts:** For custom fonts.
-- **Image Picker:** For selecting images from the device's gallery or camera.
+*   **Frontend:** Flutter
+*   **Backend & Services:**
+    *   **Firebase:**
+        *   Firebase Authentication
+        *   Cloud Firestore (Database)
+        *   Firebase Cloud Messaging (Push Notifications)
+    *   **Cloudinary:** For cloud-based image storage and management.
+*   **State Management:** Provider
 
 ## Getting Started
 
-To get a local copy up and running, follow these simple steps.
-
 ### Prerequisites
 
-- Flutter SDK: [https://flutter.dev/docs/get-started/install](https://flutter.dev/docs/get-started/install)
-- A Firebase project with Authentication, Firestore, and Cloud Messaging enabled.
-- A Cloudinary account for image hosting.
+*   Flutter SDK: [Installation Guide](https://flutter.dev/docs/get-started/install)
+*   A Firebase project.
+*   A Cloudinary account.
 
-### Installation
+### Setup
 
-1. **Clone the repo**
-   ```sh
-   git clone https://github.com/your_username/mobile_trade.git
-   ```
-2. **Install packages**
-   ```sh
-   flutter pub get
-   ```
-3. **Set up Firebase**
-   - Add your `google-services.json` file to the `android/app` directory.
-   - Add your `GoogleService-Info.plist` file to the `ios/Runner` directory.
-4. **Set up Cloudinary**
-   - Configure your Cloudinary credentials in the appropriate service file.
-5. **Run the app**
-   ```sh
-   flutter run
-   ```
+1.  **Clone the repository:**
+    ```sh
+    git clone <your-repository-url>
+    cd mobile_trade
+    ```
+
+2.  **Set up Firebase:**
+    *   Create a new Firebase project.
+    *   Add an Android and/or iOS app to your Firebase project.
+    *   Download the `google-services.json` file for Android and place it in `android/app/`.
+    *   Download the `GoogleService-Info.plist` file for iOS and place it in `ios/Runner/`.
+    *   Enable Firebase Authentication (Email/Password and Google Sign-In).
+    *   Set up Cloud Firestore.
+
+3.  **Install dependencies:**
+    ```sh
+    flutter pub get
+    ```
+
+4.  **Run the app:**
+    ```sh
+    flutter run
+    ```
 
 ## Project Structure
 
-The project is structured as follows:
+The `lib` directory is structured as follows:
 
-- `lib/`: Contains the main source code for the application.
-  - `controllers/`: Contains the business logic for different pages.
-  - `models/`: Contains the data models for the application.
-  - `pages/`: Contains the UI for different pages of the application.
-  - `repositories/`: Contains the repositories for fetching data from different sources.
-  - `services/`: Contains the services for interacting with external APIs like Firebase and Cloudinary.
-  - `widgets/`: Contains reusable widgets used throughout the application.
-- `assets/`: Contains static assets like images and fonts.
-- `test/`: Contains the tests for the application.
-
-## Contributing
-
-Contributions are what make the open-source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## License
-
-Distributed under the MIT License. See `LICENSE` for more information.
+*   `lib/`: Contains all the Dart code for the application.
+    *   `controllers/`: Handles the business logic and state management for different pages.
+    *   `models/`: Defines the data structures (e.g., User, Item, Trade).
+    *   `pages/`: Contains the UI for each screen/page of the app.
+    *   `repositories/`: Abstract interfaces for data sources.
+    *   `services/`: Concrete implementation of data services (e.g., Firebase, Cloudinary).
+    *   `widgets/`: Reusable UI components used across the application.
+    *   `main.dart`: The entry point of the application.
